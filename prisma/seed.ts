@@ -9,7 +9,7 @@ async function main() {
   ];
   for (const p of plans) await db.plan.upsert({ where: { slug: p.slug }, update: {}, create: p });
 
-  // ورود فقط با OTP است؛ رمزی وجود ندارد. شماره‌ها آزمایشی‌اند.
+  // ورود فقط با OTP است. شماره‌ها آزمایشی‌اند؛ برای ورود ادمین در محیط واقعی شماره را عوض کنید.
   await db.user.upsert({ where: { phone: "09120000000" }, update: {}, create: { name: "مدیر سیستم", phone: "09120000000", role: "ADMIN" } });
   const seller = await db.user.upsert({ where: { phone: "09121111111" }, update: {}, create: { name: "سارا احمدی", phone: "09121111111", role: "SELLER" } });
   const store = await db.store.upsert({

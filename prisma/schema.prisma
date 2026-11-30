@@ -10,7 +10,7 @@ enum TicketStatus { OPEN IN_PROGRESS CLOSED }
 
 model User {
   id String @id @default(cuid())
-  name String
+  name String @default("")
   phone String @unique
   email String? @unique
   role Role @default(SELLER)
@@ -19,6 +19,7 @@ model User {
   store Store?
   subscriptions Subscription[]
   tickets SupportTicket[]
+  sessions Session[]
 }
 
 model Plan {
@@ -216,4 +217,35 @@ model AuditLog {
   meta Json?
   createdAt DateTime @default(now())
   @@index([action, createdAt])
+}
+
+model OtpChallenge {
+  id String @id @default(cuid())
+  phone String
+  codeHash String
+  expiresAt DateTime
+  attempts Int @default(0)
+  consumedAt DateTime?
+  ip String?
+  createdAt DateTime @default(now())
+  @@index([phone, createdAt])
+}
+
+model Session {
+  id String @id @default(cuid())
+  userId String
+  tokenHash String @unique
+  expiresAt DateTime
+  ip String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model RateLimit {
+  key String @id
+  count Int
+  resetAt DateTime
+  @@map("rate_limit")
 }

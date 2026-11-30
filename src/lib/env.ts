@@ -4,6 +4,7 @@ export const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     DATABASE_URL: z.string().min(1, "DATABASE_URL تنظیم نشده است."),
+    AUTH_SECRET: z.string().min(32, "AUTH_SECRET باید حداقل ۳۲ کاراکتر باشد."),
     APP_URL: z.string().url("APP_URL باید یک آدرس معتبر باشد."),
     SMS_PROVIDER: z.enum(["mock"]).default("mock"),
     OTP_DEBUG_SHOW_CODE: z.enum(["true", "false"]).default("false"),

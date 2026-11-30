@@ -4,7 +4,7 @@ import { Alert, Button, Field } from "@/components/ui";
 import { useToast } from "@/components/toast";
 import { otpRequestSchema, otpVerifySchema, firstError } from "@/lib/validators";
 
-/** رابط ورود/ثبت‌نام با کد یکبارمصرف. منطق سرور در فاز ۲ فعال می‌شود؛ تا آن زمان API پیام ۵۰۱ می‌دهد. */
+/** رابط ورود/ثبت‌نام با کد یکبارمصرف. منطق سرور در /api/auth/otp. */
 export default function OtpForm({ submitLabel }: { submitLabel: string }) {
   const toast = useToast();
   const [step, setStep] = useState<"phone" | "code">("phone");
@@ -12,6 +12,7 @@ export default function OtpForm({ submitLabel }: { submitLabel: string }) {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [debugCode, setDebugCode] = useState("");
 
   async function post(url: string, body: object) {
     setLoading(true); setError("");
@@ -27,7 +28,8 @@ export default function OtpForm({ submitLabel }: { submitLabel: string }) {
     e.preventDefault();
     const v = otpRequestSchema.safeParse({ phone });
     if (!v.success) return setError(firstError(v.error));
-    if (await post("/api/auth/otp/request", v.data)) { setStep("code"); toast("success", "کد تأیید ارسال شد."); }
+    const j = await post("/api/auth/otp/request", v.data);
+    if (j) { setDebugCode(j.debugCode ?? ""); setStep("code"); toast("success", "کد تأیید ارسال شد."); }
   }
   async function onCode(e: React.FormEvent) {
     e.preventDefault();
@@ -45,6 +47,7 @@ export default function OtpForm({ submitLabel }: { submitLabel: string }) {
   ) : (
     <form onSubmit={onCode} className="space-y-4" noValidate>
       <Field id="code" label="کد تأیید" ltr inputMode="numeric" autoComplete="one-time-code" hint="کد ۶ رقمی ارسال‌شده به موبایل شما" value={code} onChange={(e) => setCode(e.target.value)} />
+      {debugCode && <Alert>کد آزمایشی (فقط در حالت توسعه): <span dir="ltr" className="font-bold">{debugCode}</span></Alert>}
       {error && <Alert kind="error">{error}</Alert>}
       <Button type="submit" loading={loading} className="w-full">{submitLabel}</Button>
       <Button type="button" variant="ghost" className="w-full" onClick={() => { setStep("phone"); setCode(""); setError(""); }}>ویرایش شماره</Button>
