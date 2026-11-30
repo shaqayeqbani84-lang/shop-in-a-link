@@ -20,6 +20,7 @@ model User {
   store Store?
   subscriptions Subscription[]
   tickets SupportTicket[]
+  resets PasswordReset[]
 }
 
 model Plan {
@@ -206,4 +207,24 @@ model Setting {
   value String
   store Store? @relation(fields: [storeId], references: [id], onDelete: Cascade)
   @@unique([storeId, key])
+}
+
+model PasswordReset {
+  id String @id @default(cuid())
+  userId String
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  userId String?
+  action String
+  ip String?
+  meta Json?
+  createdAt DateTime @default(now())
+  @@index([action, createdAt])
 }
