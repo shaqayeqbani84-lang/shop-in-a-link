@@ -6,3 +6,41 @@ export const otpCode = z.string().trim().transform(toEnDigits).refine((v) => /^\
 export const otpRequestSchema = z.object({ phone });
 export const otpVerifySchema = z.object({ phone, code: otpCode });
 export const firstError = (e: z.ZodError) => e.issues[0]?.message ?? "اطلاعات واردشده معتبر نیست.";
+
+// ---------- فروشگاه و کاتالوگ ----------
+const RESERVED = ["admin", "api", "store", "login", "register", "dashboard", "support", "help", "pricing", "features", "terms", "privacy", "track", "offline"];
+const username = z.string().trim().toLowerCase()
+  .regex(/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/, "نام کاربری ۳ تا ۳۰ حرف انگلیسی کوچک، عدد یا خط‌تیره باشد.")
+  .refine((v) => !RESERVED.includes(v), "این نام کاربری مجاز نیست.");
+const opt = (re: RegExp, msg: string) => z.string().trim().max(40).regex(re, msg).or(z.literal("")).optional();
+
+export const storeUpdateSchema = z.object({
+  title: z.string().trim().min(2, "نام فروشگاه حداقل ۲ حرف است.").max(60),
+  description: z.string().trim().max(300, "توضیحات حداکثر ۳۰۰ حرف است.").optional(),
+  instagram: opt(/^[A-Za-z0-9._]{1,30}$/, "آیدی اینستاگرام معتبر نیست."),
+  telegram: opt(/^[A-Za-z0-9_]{5,32}$/, "آیدی تلگرام معتبر نیست."),
+});
+export const storeCreateSchema = storeUpdateSchema.extend({ username });
+export const categorySchema = z.object({ name: z.string().trim().min(2, "نام دسته حداقل ۲ حرف است.").max(40) });
+
+const num = (msg: string) => ({ invalid_type_error: msg, required_error: msg });
+const price = z.number(num("قیمت معتبر نیست.")).int().min(1000, "قیمت حداقل ۱٬۰۰۰ تومان است.").max(1_000_000_000, "قیمت بیش از حد مجاز است.");
+const variant = z.object({
+  color: z.string().trim().max(30).optional(),
+  size: z.string().trim().max(30).optional(),
+  extraPriceToman: z.number(num("قیمت تنوع معتبر نیست.")).int().min(0).max(1_000_000_000),
+  stock: z.number(num("موجودی تنوع معتبر نیست.")).int().min(0).max(100_000),
+}).refine((v) => !!(v.color || v.size), "هر تنوع باید رنگ یا سایز داشته باشد.");
+
+export const productSchema = z.object({
+  name: z.string().trim().min(2, "نام محصول حداقل ۲ حرف است.").max(120),
+  description: z.string().trim().max(2000, "توضیحات حداکثر ۲۰۰۰ حرف است.").default(""),
+  priceToman: price,
+  salePriceToman: price.nullable().optional(),
+  stock: z.number(num("موجودی معتبر نیست.")).int().min(0).max(100_000),
+  categoryId: z.string().min(1).nullable().optional(),
+  isActive: z.boolean(),
+  variants: z.array(variant).max(20, "حداکثر ۲۰ تنوع مجاز است."),
+}).refine((p) => p.salePriceToman == null || p.salePriceToman < p.priceToman, { message: "قیمت تخفیف‌خورده باید کمتر از قیمت اصلی باشد.", path: ["salePriceToman"] });
+export type ProductInput = z.infer<typeof productSchema>;
+export const LIMITS = { categories: 50, products: 500, imagesPerProduct: 8 } as const;

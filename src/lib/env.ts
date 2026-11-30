@@ -8,10 +8,17 @@ export const envSchema = z
     APP_URL: z.string().url("APP_URL باید یک آدرس معتبر باشد."),
     SMS_PROVIDER: z.enum(["mock"]).default("mock"),
     OTP_DEBUG_SHOW_CODE: z.enum(["true", "false"]).default("false"),
+    STORAGE_PROVIDER: z.enum(["local", "blob"]).default("local"),
+    MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(4).default(3), // سقف بدنه درخواست در Vercel حدود ۴٫۵ مگابایت است
+    BLOB_READ_WRITE_TOKEN: z.string().optional(),
   })
-  .refine((e) => !(e.NODE_ENV === "production" && e.OTP_DEBUG_SHOW_CODE === "true"), {
-    message: "نمایش کد OTP در production مجاز نیست.",
-    path: ["OTP_DEBUG_SHOW_CODE"],
+  .superRefine((e, ctx) => {
+    if (e.NODE_ENV === "production" && e.OTP_DEBUG_SHOW_CODE === "true")
+      ctx.addIssue({ code: "custom", path: ["OTP_DEBUG_SHOW_CODE"], message: "نمایش کد OTP در production مجاز نیست." });
+    if (e.NODE_ENV === "production" && e.STORAGE_PROVIDER === "local")
+      ctx.addIssue({ code: "custom", path: ["STORAGE_PROVIDER"], message: "ذخیره محلی در production مجاز نیست." });
+    if (e.STORAGE_PROVIDER === "blob" && !e.BLOB_READ_WRITE_TOKEN)
+      ctx.addIssue({ code: "custom", path: ["BLOB_READ_WRITE_TOKEN"], message: "برای blob این توکن لازم است." });
   });
 
 export type Env = z.infer<typeof envSchema>;
