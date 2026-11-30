@@ -3,6 +3,7 @@ import { ShoppingBag, UserRound, Plus, Rocket, Play, Store, Package, TrendingUp,
 import { db } from "@/lib/db";
 import { toFaDigits } from "@/lib/format";
 import NewsletterForm from "@/components/NewsletterForm";
+import MobileMenu from "@/components/MobileMenu";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export default async function Home() {
           {nav.map(([t, h], i) => <Link key={h} href={h} className={i === 0 ? "border-b-2 border-clay-500 pb-1" : "hover:text-clay-500"}>{t}</Link>)}
         </nav>
         <div className="flex items-center gap-2">
+          <MobileMenu items={nav as unknown as string[][]} />
           <Link href="/login" className="btn btn-ghost !px-4"><UserRound className="size-4" aria-hidden />ورود</Link>
           <Link href="/register" className="btn btn-primary"><Plus className="size-4" aria-hidden />ساخت فروشگاه</Link>
         </div>

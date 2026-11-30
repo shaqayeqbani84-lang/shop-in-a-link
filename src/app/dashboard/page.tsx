@@ -1,14 +1,14 @@
-import Link from "next/link";
-import { requireUser } from "@/lib/auth";
-import LogoutButton from "@/components/LogoutButton";
-export const dynamic = "force-dynamic";
-export default async function Dashboard() {
-  const user = await requireUser();
+import AppShell from "@/components/AppShell";
+import { Alert, EmptyState, Button } from "@/components/ui";
+export const metadata = { title: "داشبورد | Shop-in-a-Link" };
+// پیش‌نمایش قالب پنل: هنوز داده یا احراز هویتی ندارد (فاز ۲ و ۳).
+export default function Page() {
   return (
-    <main className="mx-auto max-w-3xl p-6">
-      <div className="flex items-center justify-between"><h1 className="text-2xl font-extrabold">سلام {user.name}</h1><LogoutButton /></div>
-      {user.store && <p className="mt-4 text-sm">آدرس فروشگاه شما: <Link dir="ltr" className="underline" href={`/store/${user.store.username}`}>/store/{user.store.username}</Link></p>}
-      <p className="mt-6 rounded-2xl bg-white p-5 text-sm shadow-soft">پنل فروشنده در فاز ۴ تکمیل می‌شود.</p>
-    </main>
+    <AppShell title="داشبورد فروشنده">
+      <div className="space-y-5">
+        <Alert>این صفحه نمونه قالب پنل است. ورود و داده‌ها در فازهای بعد فعال می‌شوند.</Alert>
+        <EmptyState title="هنوز محصولی ثبت نشده" text="پس از فعال‌شدن مدیریت محصول (فاز ۳) از اینجا محصول اضافه می‌کنید." action={<Button disabled>افزودن محصول</Button>} />
+      </div>
+    </AppShell>
   );
 }

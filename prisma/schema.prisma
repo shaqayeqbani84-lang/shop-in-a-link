@@ -13,14 +13,12 @@ model User {
   name String
   phone String @unique
   email String? @unique
-  passwordHash String
   role Role @default(SELLER)
   isActive Boolean @default(true)
   createdAt DateTime @default(now())
   store Store?
   subscriptions Subscription[]
   tickets SupportTicket[]
-  resets PasswordReset[]
 }
 
 model Plan {
@@ -209,15 +207,6 @@ model Setting {
   @@unique([storeId, key])
 }
 
-model PasswordReset {
-  id String @id @default(cuid())
-  userId String
-  tokenHash String @unique
-  expiresAt DateTime
-  usedAt DateTime?
-  createdAt DateTime @default(now())
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
 
 model AuditLog {
   id String @id @default(cuid())
