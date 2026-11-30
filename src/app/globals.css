@@ -1,0 +1,9 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+body { @apply bg-cream-50 text-cocoa-800 antialiased; }
+:focus-visible { outline: 3px solid #b87a4b; outline-offset: 2px; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-bold transition disabled:opacity-60; }
+.btn-primary { @apply bg-cocoa-800 text-white shadow-soft hover:bg-cocoa-900; }
+.btn-ghost { @apply border border-cocoa-700/30 bg-white/70 text-cocoa-800 hover:bg-white; }
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] .faq-plus { transform: rotate(45deg); }
