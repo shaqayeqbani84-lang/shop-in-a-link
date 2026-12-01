@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 import CheckoutForm from "@/components/store/CheckoutForm";
+import { Alert } from "@/components/ui";
 import { findCart } from "@/lib/cart";
+import { getEnv } from "@/lib/env";
+import { availableMethods } from "@/lib/payment/methods";
 import { formatToman } from "@/lib/format";
 import { unitPrice } from "@/lib/pricing";
 import { getStore } from "@/lib/storefront";
@@ -11,10 +14,12 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const store = await getStore(params.slug);
   const cart = await findCart(store.id, store.username);
   if (!cart || cart.items.length === 0) redirect(`/store/${store.username}/cart`);
+  const methods = availableMethods(store, getEnv());
+  if (!methods.card && !methods.online) return <Alert kind="error">این فروشگاه فعلاً امکان ثبت سفارش ندارد. بعداً دوباره سر بزنید.</Alert>;
   const subtotal = cart.items.reduce((s, it) => s + unitPrice(it.product, it.variant) * it.quantity, 0);
   return (
     <div className="grid gap-6 md:grid-cols-[1fr_320px]">
-      <div><h1 className="mb-4 text-2xl font-extrabold">تسویه حساب</h1><CheckoutForm slug={store.username} /></div>
+      <div><h1 className="mb-4 text-2xl font-extrabold">تسویه حساب</h1><CheckoutForm slug={store.username} methods={methods} /></div>
       <aside className="h-fit space-y-2 rounded-2xl bg-white p-5 text-sm shadow-soft">
         <h2 className="font-bold">خلاصه سفارش</h2>
         <p className="flex justify-between"><span>جمع محصولات</span><span>{formatToman(subtotal)}</span></p>

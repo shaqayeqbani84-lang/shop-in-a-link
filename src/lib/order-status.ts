@@ -4,11 +4,11 @@ export const STATUS_LABEL: Record<OrderStatusKey, string> = {
   NEW: "جدید", AWAITING_PAYMENT: "در انتظار پرداخت", AWAITING_PAYMENT_REVIEW: "در انتظار تأیید پرداخت", REVIEWING: "در حال بررسی",
   CONFIRMED: "تأیید شده", PREPARING: "در حال آماده‌سازی", SHIPPED: "ارسال شده", DELIVERED: "تحویل داده شده", CANCELLED: "لغو شده",
 };
-// انتقال‌های مجاز. «در انتظار پرداخت → در حال بررسی» تأیید دستی پرداخت است تا فاز ۵ (تأیید خودکار/رسید) اضافه شود.
+// انتقال‌های مجاز برای تغییر دستی وضعیت. تأیید/رد پرداخت از مسیر مخصوص پرداخت انجام می‌شود تا وضعیت سفارش و پرداخت هم‌سان بماند.
 const NEXT: Record<OrderStatusKey, OrderStatusKey[]> = {
-  NEW: ["AWAITING_PAYMENT", "REVIEWING", "CANCELLED"],
-  AWAITING_PAYMENT: ["AWAITING_PAYMENT_REVIEW", "REVIEWING", "CANCELLED"],
-  AWAITING_PAYMENT_REVIEW: ["AWAITING_PAYMENT", "REVIEWING", "CANCELLED"],
+  NEW: ["AWAITING_PAYMENT", "CANCELLED"],
+  AWAITING_PAYMENT: ["CANCELLED"], // خروج از انتظار پرداخت فقط با تأیید پرداخت (API پرداخت)
+  AWAITING_PAYMENT_REVIEW: ["CANCELLED"],
   REVIEWING: ["CONFIRMED", "CANCELLED"],
   CONFIRMED: ["PREPARING", "CANCELLED"],
   PREPARING: ["SHIPPED", "CANCELLED"],

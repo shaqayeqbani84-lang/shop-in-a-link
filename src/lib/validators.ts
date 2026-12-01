@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toEnDigits } from "./format";
+import { isValidCard, normalizeCard } from "./card";
 
 export const phone = z.string().trim().transform(toEnDigits).refine((v) => /^09\d{9}$/.test(v), "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹).");
 export const otpCode = z.string().trim().transform(toEnDigits).refine((v) => /^\d{6}$/.test(v), "کد تأیید ۶ رقم است.");
@@ -61,3 +62,17 @@ export const checkoutSchema = z.object({
   idempotencyKey: z.string().min(16).max(64),
 });
 export const trackSchema = z.object({ code: z.string().trim().toUpperCase().regex(/^SL-[A-Z0-9]{8}$/, "کد پیگیری معتبر نیست."), phone });
+
+// ---------- پرداخت ----------
+export const paymentSettingsSchema = z.object({
+  acceptCard: z.boolean(), acceptOnline: z.boolean(),
+  cardNumber: z.string().trim().transform(normalizeCard).optional(),
+  cardHolder: z.string().trim().max(60).optional(),
+}).superRefine((d, ctx) => {
+  if (d.acceptCard) {
+    if (!d.cardNumber || !isValidCard(d.cardNumber)) ctx.addIssue({ code: "custom", path: ["cardNumber"], message: "شماره کارت معتبر نیست (۱۶ رقم)." });
+    if (!d.cardHolder || d.cardHolder.length < 2) ctx.addIssue({ code: "custom", path: ["cardHolder"], message: "نام صاحب حساب را وارد کنید." });
+  } else if (d.cardNumber && !isValidCard(d.cardNumber)) ctx.addIssue({ code: "custom", path: ["cardNumber"], message: "شماره کارت معتبر نیست (۱۶ رقم)." });
+});
+export const paymentActionSchema = z.object({ action: z.enum(["approve", "reject"]), reason: z.string().trim().max(200).optional() });
+export const orderCodeSchema = z.object({ code: z.string().trim().toUpperCase().regex(/^SL-[A-Z0-9]{8}$/, "کد پیگیری معتبر نیست.") });

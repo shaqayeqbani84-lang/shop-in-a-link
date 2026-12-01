@@ -1,22 +1,25 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui";
+import { toFaDigits } from "@/lib/format";
 
-const items: [string, string | null][] = [["داشبورد", "/dashboard"], ["محصولات", "/dashboard/products"], ["دسته‌بندی‌ها", "/dashboard/categories"], ["سفارش‌ها", "/dashboard/orders"], ["گزارش‌ها", null], ["تنظیمات فروشگاه", "/dashboard/settings"]];
+const items: [string, string | null][] = [["داشبورد", "/dashboard"], ["محصولات", "/dashboard/products"], ["دسته‌بندی‌ها", "/dashboard/categories"], ["سفارش‌ها", "/dashboard/orders"], ["گزارش‌ها", null], ["تنظیمات پرداخت", "/dashboard/payments"], ["اعلان‌ها", "/dashboard/notifications"], ["تنظیمات فروشگاه", "/dashboard/settings"]];
 
 /** قالب پنل با سایدبار روشن (تصمیم ADR-011). بخش‌ها در فازهای بعد فعال می‌شوند. */
 export default function AppShell({ title, children, actions }: { title: string; children: React.ReactNode; actions?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
+  const [unread, setUnread] = useState(0);
+  useEffect(() => { fetch("/api/seller/notifications").then((r) => (r.ok ? r.json() : null)).then((j) => j?.ok && setUnread(j.unread)).catch(() => {}); }, [path]);
   const nav = (
     <nav aria-label="منوی پنل" className="grid gap-1 p-4">
       {items.map(([t, href]) => {
         if (!href) return <span key={t} aria-disabled className="flex items-center justify-between rounded-xl px-4 py-3 text-sm text-cocoa-700/70">{t}<Badge>به‌زودی</Badge></span>;
         const active = href === "/dashboard" ? path === href : path.startsWith(href);
-        return <Link key={t} href={href} aria-current={active ? "page" : undefined} className={`rounded-xl px-4 py-3 text-sm ${active ? "bg-cream-200 font-bold" : "hover:bg-cream-100"}`}>{t}</Link>;
+        return <Link key={t} href={href} aria-current={active ? "page" : undefined} className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm ${active ? "bg-cream-200 font-bold" : "hover:bg-cream-100"}`}>{t}{href === "/dashboard/notifications" && unread > 0 && <Badge>{toFaDigits(unread)}</Badge>}</Link>;
       })}
     </nav>
   );

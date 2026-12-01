@@ -11,9 +11,12 @@ describe("وضعیت سفارش", () => {
     expect(canTransition("CONFIRMED", "NEW")).toBe(false);
     expect(canTransition("SHIPPED", "CANCELLED")).toBe(false);
     expect(canTransition("DELIVERED", "CANCELLED")).toBe(false);
+    // عبور از مرحله پرداخت فقط با تأیید پرداخت
+    expect(canTransition("AWAITING_PAYMENT", "REVIEWING")).toBe(false);
+    expect(canTransition("AWAITING_PAYMENT_REVIEW", "REVIEWING")).toBe(false);
   });
   it("مسیر عادی مجاز است", () => {
-    const path = ["AWAITING_PAYMENT", "REVIEWING", "CONFIRMED", "PREPARING", "SHIPPED", "DELIVERED"] as const;
+    const path = ["REVIEWING", "CONFIRMED", "PREPARING", "SHIPPED", "DELIVERED"] as const;
     for (let i = 0; i < path.length - 1; i++) expect(canTransition(path[i], path[i + 1])).toBe(true);
   });
   it("هر وضعیت در خط زمانی نگاشت دارد", () => { for (const s of ORDER_STATUSES) expect(typeof timelineIndex(s)).toBe("number"); expect(timelineIndex("CANCELLED")).toBe(-1); });

@@ -5,10 +5,10 @@ import { Alert, Button, Field } from "@/components/ui";
 import { Textarea } from "@/components/ui/forms";
 import { api } from "@/lib/client";
 
-export default function CheckoutForm({ slug }: { slug: string }) {
+export default function CheckoutForm({ slug, methods }: { slug: string; methods: { card: boolean; online: boolean } }) {
   const router = useRouter();
   const key = useRef(typeof crypto !== "undefined" ? crypto.randomUUID() : ""); // برای جلوگیری از ثبت دوباره
-  const [v, setV] = useState({ fullName: "", phone: "", province: "", city: "", postalCode: "", line: "", note: "", paymentMethod: "CARD_TO_CARD" });
+  const [v, setV] = useState({ fullName: "", phone: "", province: "", city: "", postalCode: "", line: "", note: "", paymentMethod: methods.card ? "CARD_TO_CARD" : "ONLINE" });
   const [error, setError] = useState(""); const [loading, setLoading] = useState(false);
   const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value });
   async function submit(e: React.FormEvent) {
@@ -26,11 +26,11 @@ export default function CheckoutForm({ slug }: { slug: string }) {
       <Textarea id="line" label="نشانی کامل" value={v.line} onChange={set("line")} />
       <Textarea id="note" label="توضیحات سفارش (اختیاری)" value={v.note} onChange={set("note")} />
       <fieldset className="space-y-2"><legend className="mb-1 text-sm font-bold">روش پرداخت</legend>
-        {[["CARD_TO_CARD", "کارت‌به‌کارت"], ["ONLINE", "پرداخت آنلاین"]].map(([val, label]) => (
+        {(methods.card ? [["CARD_TO_CARD", "کارت‌به‌کارت"]] : []).concat(methods.online ? [["ONLINE", "پرداخت آنلاین"]] : []).map(([val, label]) => (
           <label key={val} className="flex items-center gap-3 rounded-xl border border-cocoa-700/20 bg-white px-4 py-3 text-sm">
             <input type="radio" name="pm" value={val} checked={v.paymentMethod === val} onChange={set("paymentMethod")} className="size-4" />{label}
           </label>))}
-        <p className="text-xs text-cocoa-700">مراحل پرداخت بعد از ثبت سفارش توسط فروشنده هماهنگ می‌شود.</p>
+        <p className="text-xs text-cocoa-700">دستورالعمل پرداخت بعد از ثبت سفارش نمایش داده می‌شود.</p>
       </fieldset>
       {error && <Alert kind="error">{error}</Alert>}
       <Button type="submit" loading={loading} className="w-full">ثبت سفارش</Button>

@@ -57,6 +57,9 @@ model Store {
   cardNumber String?
   cardHolder String?
   shippingFeeToman Int @default(0)
+  acceptCard Boolean @default(true)
+  acceptOnline Boolean @default(true)
+  notifications Notification[]
   isActive Boolean @default(true)
   createdAt DateTime @default(now())
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -185,7 +188,8 @@ model Payment {
   amountToman Int
   authority String? @unique
   refId String?
-  receiptUrl String?
+  rejectReason String?
+  receipt PaymentReceipt?
   isSandbox Boolean @default(false)
   createdAt DateTime @default(now())
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
@@ -250,4 +254,26 @@ model RateLimit {
   count Int
   resetAt DateTime
   @@map("rate_limit")
+}
+
+model PaymentReceipt {
+  id String @id @default(cuid())
+  paymentId String @unique
+  mime String
+  data Bytes
+  createdAt DateTime @default(now())
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id String @id @default(cuid())
+  storeId String
+  type String
+  title String
+  body String?
+  orderId String?
+  readAt DateTime?
+  createdAt DateTime @default(now())
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  @@index([storeId, readAt, createdAt])
 }

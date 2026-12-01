@@ -11,12 +11,16 @@ export const envSchema = z
     STORAGE_PROVIDER: z.enum(["local", "blob"]).default("local"),
     MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(4).default(3), // سقف بدنه درخواست در Vercel حدود ۴٫۵ مگابایت است
     BLOB_READ_WRITE_TOKEN: z.string().optional(),
+    PAYMENT_MODE: z.enum(["sandbox", "live"]).default("sandbox"),
+    ZARINPAL_MERCHANT_ID: z.string().optional(),
   })
   .superRefine((e, ctx) => {
     if (e.NODE_ENV === "production" && e.OTP_DEBUG_SHOW_CODE === "true")
       ctx.addIssue({ code: "custom", path: ["OTP_DEBUG_SHOW_CODE"], message: "نمایش کد OTP در production مجاز نیست." });
     if (e.NODE_ENV === "production" && e.STORAGE_PROVIDER === "local")
       ctx.addIssue({ code: "custom", path: ["STORAGE_PROVIDER"], message: "ذخیره محلی در production مجاز نیست." });
+    if (e.PAYMENT_MODE === "live" && !e.ZARINPAL_MERCHANT_ID)
+      ctx.addIssue({ code: "custom", path: ["ZARINPAL_MERCHANT_ID"], message: "در حالت live کد پذیرنده لازم است." });
     if (e.STORAGE_PROVIDER === "blob" && !e.BLOB_READ_WRITE_TOKEN)
       ctx.addIssue({ code: "custom", path: ["BLOB_READ_WRITE_TOKEN"], message: "برای blob این توکن لازم است." });
   });

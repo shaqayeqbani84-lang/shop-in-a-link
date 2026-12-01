@@ -19,6 +19,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     const r = await tx.order.updateMany({ where: { id: order.id, storeId: c.store.id, status: order.status }, data: { status: next } });
     if (r.count !== 1) return false;
     if (next === "CANCELLED") {
+      await tx.payment.updateMany({ where: { orderId: order.id, status: "PENDING" }, data: { status: "FAILED" } });
       for (const i of order.items) {
         if (i.variantId) await tx.productVariant.update({ where: { id: i.variantId }, data: { stock: { increment: i.quantity } } });
         await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.quantity } } });

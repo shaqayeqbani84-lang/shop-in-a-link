@@ -1,6 +1,9 @@
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { cartToken } from "@/lib/cart";
+import { getEnv } from "@/lib/env";
+import { notifyStore } from "@/lib/notify";
+import { availableMethods } from "@/lib/payment/methods";
 import { audit, clientIp, fail, ok, readJson, sameOrigin } from "@/lib/http";
 import { generateOrderCode } from "@/lib/order-code";
 import { unitPrice, variantLabel } from "@/lib/pricing";
@@ -17,6 +20,9 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
   const d = p.data;
   const store = await db.store.findFirst({ where: { username: params.slug.toLowerCase(), isActive: true } });
   if (!store) return fail("فروشگاه پیدا نشد.", 404);
+  const env = getEnv();
+  const methods = availableMethods(store, env);
+  if (!(d.paymentMethod === "CARD_TO_CARD" ? methods.card : methods.online)) return fail("این روش پرداخت در این فروشگاه فعال نیست.", 400);
 
   // جلوگیری از سفارش تکراری (دابل‌کلیک / تلاش مجدد)
   const dup = await db.order.findUnique({ where: { idempotencyKey: d.idempotencyKey } });
@@ -53,11 +59,12 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
       const order = await tx.order.create({
         data: { code: orderCode, storeId: store.id, addressId: address.id, status: "AWAITING_PAYMENT", shippingToman: shipping, totalToman: total, note: d.note || null, idempotencyKey: d.idempotencyKey, items: { create: lines } },
       });
-      await tx.payment.create({ data: { orderId: order.id, method: d.paymentMethod, amountToman: total } });
+      await tx.payment.create({ data: { orderId: order.id, method: d.paymentMethod, amountToman: total, isSandbox: d.paymentMethod === "ONLINE" && env.PAYMENT_MODE !== "live" } });
       await tx.cart.delete({ where: { id: cart.id } });
       return orderCode;
     });
     await audit("ORDER_CREATED", req, undefined, { code });
+    await notifyStore(store.id, { type: "ORDER_CREATED", title: `سفارش جدید ${code}`, orderId: undefined });
     return ok({ code });
   } catch (e) {
     if (e instanceof OrderError) return fail(e.message, 409);
