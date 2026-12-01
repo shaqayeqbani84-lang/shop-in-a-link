@@ -11,7 +11,7 @@ export default async function Page() {
     <AppShell title="تنظیمات فروشگاه" actions={<LogoutButton />}>
       <Card className="max-w-lg">
         <p dir="ltr" className="mb-4 text-sm text-cocoa-700">/store/{store.username}</p>
-        <StoreForm initial={{ title: store.title, description: store.description ?? "", instagram: store.instagram ?? "", telegram: store.telegram ?? "" }} />
+        <StoreForm initial={{ title: store.title, description: store.description ?? "", instagram: store.instagram ?? "", telegram: store.telegram ?? "", shipping: String(store.shippingFeeToman) }} />
       </Card>
     </AppShell>
   );

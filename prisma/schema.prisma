@@ -56,6 +56,7 @@ model Store {
   telegram String?
   cardNumber String?
   cardHolder String?
+  shippingFeeToman Int @default(0)
   isActive Boolean @default(true)
   createdAt DateTime @default(now())
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -151,6 +152,7 @@ model Order {
   storeId String
   addressId String
   status OrderStatus @default(NEW)
+  shippingToman Int @default(0)
   totalToman Int
   note String?
   idempotencyKey String? @unique

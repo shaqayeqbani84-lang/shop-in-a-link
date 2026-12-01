@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (!free) return fail("پلن رایگان تعریف نشده است. دستور seed را اجرا کنید.", 500);
   try {
     await db.$transaction(async (tx) => {
-      await tx.store.create({ data: { ownerId: c.user.id, username: d.username, title: d.title, description: d.description || null, instagram: d.instagram || null, telegram: d.telegram || null } });
+      await tx.store.create({ data: { ownerId: c.user.id, username: d.username, title: d.title, description: d.description || null, instagram: d.instagram || null, telegram: d.telegram || null, shippingFeeToman: d.shippingFeeToman ?? 0 } });
       await tx.subscription.create({ data: { userId: c.user.id, planId: free.id, endsAt: new Date(Date.now() + 365 * 864e5) } });
     });
   } catch (e) {
@@ -33,6 +33,6 @@ export async function PATCH(req: Request) {
   const p = storeUpdateSchema.safeParse(await readJson(req));
   if (!p.success) return fail(firstError(p.error));
   const d = p.data;
-  await db.store.update({ where: { id: c.store.id }, data: { title: d.title, description: d.description || null, instagram: d.instagram || null, telegram: d.telegram || null } });
+  await db.store.update({ where: { id: c.store.id }, data: { title: d.title, description: d.description || null, instagram: d.instagram || null, telegram: d.telegram || null, shippingFeeToman: d.shippingFeeToman ?? 0 } });
   return ok();
 }

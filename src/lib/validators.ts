@@ -19,6 +19,7 @@ export const storeUpdateSchema = z.object({
   description: z.string().trim().max(300, "توضیحات حداکثر ۳۰۰ حرف است.").optional(),
   instagram: opt(/^[A-Za-z0-9._]{1,30}$/, "آیدی اینستاگرام معتبر نیست."),
   telegram: opt(/^[A-Za-z0-9_]{5,32}$/, "آیدی تلگرام معتبر نیست."),
+  shippingFeeToman: z.number({ invalid_type_error: "هزینه ارسال معتبر نیست." }).int().min(0).max(10_000_000).optional(),
 });
 export const storeCreateSchema = storeUpdateSchema.extend({ username });
 export const categorySchema = z.object({ name: z.string().trim().min(2, "نام دسته حداقل ۲ حرف است.").max(40) });
@@ -44,3 +45,19 @@ export const productSchema = z.object({
 }).refine((p) => p.salePriceToman == null || p.salePriceToman < p.priceToman, { message: "قیمت تخفیف‌خورده باید کمتر از قیمت اصلی باشد.", path: ["salePriceToman"] });
 export type ProductInput = z.infer<typeof productSchema>;
 export const LIMITS = { categories: 50, products: 500, imagesPerProduct: 8 } as const;
+
+// ---------- سبد و سفارش ----------
+export const cartItemSchema = z.object({ productId: z.string().min(1), variantId: z.string().min(1).nullable().optional(), quantity: z.number().int().min(1).max(20) });
+export const cartQtySchema = z.object({ quantity: z.number().int().min(1, "تعداد حداقل ۱ است.").max(20, "حداکثر ۲۰ عدد.") });
+export const checkoutSchema = z.object({
+  fullName: z.string().trim().min(2, "نام و نام خانوادگی را وارد کنید.").max(80),
+  phone,
+  province: z.string().trim().min(2, "استان را وارد کنید.").max(40),
+  city: z.string().trim().min(2, "شهر را وارد کنید.").max(40),
+  postalCode: z.string().trim().transform(toEnDigits).refine((v) => /^\d{10}$/.test(v), "کد پستی باید ۱۰ رقم باشد."),
+  line: z.string().trim().min(5, "نشانی را کامل وارد کنید.").max(300),
+  note: z.string().trim().max(300).optional(),
+  paymentMethod: z.enum(["ONLINE", "CARD_TO_CARD"], { errorMap: () => ({ message: "روش پرداخت را انتخاب کنید." }) }),
+  idempotencyKey: z.string().min(16).max(64),
+});
+export const trackSchema = z.object({ code: z.string().trim().toUpperCase().regex(/^SL-[A-Z0-9]{8}$/, "کد پیگیری معتبر نیست."), phone });

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X, ShoppingBag } from "lucide-react";
 import { Badge } from "@/components/ui";
 
-const items: [string, string | null][] = [["داشبورد", "/dashboard"], ["محصولات", "/dashboard/products"], ["دسته‌بندی‌ها", "/dashboard/categories"], ["سفارش‌ها", null], ["گزارش‌ها", null], ["تنظیمات فروشگاه", "/dashboard/settings"]];
+const items: [string, string | null][] = [["داشبورد", "/dashboard"], ["محصولات", "/dashboard/products"], ["دسته‌بندی‌ها", "/dashboard/categories"], ["سفارش‌ها", "/dashboard/orders"], ["گزارش‌ها", null], ["تنظیمات فروشگاه", "/dashboard/settings"]];
 
 /** قالب پنل با سایدبار روشن (تصمیم ADR-011). بخش‌ها در فازهای بعد فعال می‌شوند. */
 export default function AppShell({ title, children, actions }: { title: string; children: React.ReactNode; actions?: React.ReactNode }) {

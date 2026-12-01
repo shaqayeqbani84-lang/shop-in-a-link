@@ -21,16 +21,18 @@ export default async function Page() {
       </AppShell>
     );
   }
-  const [products, categories] = await Promise.all([db.product.count({ where: { storeId: store.id } }), db.category.count({ where: { storeId: store.id } })]);
+  const [products, categories, orders, pending] = await Promise.all([db.product.count({ where: { storeId: store.id } }), db.category.count({ where: { storeId: store.id } }), db.order.count({ where: { storeId: store.id } }), db.order.count({ where: { storeId: store.id, status: { in: ["NEW", "AWAITING_PAYMENT", "AWAITING_PAYMENT_REVIEW", "REVIEWING"] } } })]);
   return (
     <AppShell title={store.title} actions={<LogoutButton />}>
       <div className="space-y-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Card><p className="text-sm text-cocoa-700">محصولات</p><p className="text-3xl font-extrabold">{toFaDigits(products)}</p></Card>
           <Card><p className="text-sm text-cocoa-700">دسته‌بندی‌ها</p><p className="text-3xl font-extrabold">{toFaDigits(categories)}</p></Card>
+          <Card><p className="text-sm text-cocoa-700">کل سفارش‌ها</p><p className="text-3xl font-extrabold">{toFaDigits(orders)}</p></Card>
+          <Card><p className="text-sm text-cocoa-700">سفارش‌های در انتظار</p><p className="text-3xl font-extrabold">{toFaDigits(pending)}</p></Card>
         </div>
         <Card>
-          <p className="text-sm text-cocoa-700">آدرس فروشگاه شما (ویترین عمومی در فاز ۴ فعال می‌شود)</p>
+          <p className="text-sm text-cocoa-700">آدرس فروشگاه شما </p>
           <Link dir="ltr" href={`/store/${store.username}`} className="font-bold underline">/store/{store.username}</Link>
         </Card>
         <ButtonLink href="/dashboard/products/new">افزودن محصول</ButtonLink>
