@@ -11,6 +11,7 @@ export const envSchema = z
     STORAGE_PROVIDER: z.enum(["local", "blob"]).default("local"),
     MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(4).default(3), // سقف بدنه درخواست در Vercel حدود ۴٫۵ مگابایت است
     BLOB_READ_WRITE_TOKEN: z.string().optional(),
+    CRON_SECRET: z.string().min(16).optional(),
     PAYMENT_MODE: z.enum(["sandbox", "live"]).default("sandbox"),
     ZARINPAL_MERCHANT_ID: z.string().optional(),
   })

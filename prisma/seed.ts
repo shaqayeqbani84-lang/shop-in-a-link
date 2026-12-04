@@ -3,9 +3,9 @@ const db = new PrismaClient();
 
 async function main() {
   const plans = [
-    { slug: "free", name: "رایگان", priceToman: 0, maxProducts: 10, features: ["فروشگاه اختصاصی", "کارت‌به‌کارت"] },
-    { slug: "pro", name: "حرفه‌ای", priceToman: 99000, maxProducts: 100, features: ["درگاه پرداخت", "گزارش فروش"] },
-    { slug: "advanced", name: "پیشرفته", priceToman: 199000, maxProducts: 1000, features: ["گزارش‌های پیشرفته", "پشتیبانی ویژه"] },
+    { slug: "free", name: "رایگان", priceToman: 0, maxProducts: 10, allowOnline: false, advancedReports: false, features: ["فروشگاه اختصاصی", "کارت‌به‌کارت"] },
+    { slug: "pro", name: "حرفه‌ای", priceToman: 99000, maxProducts: 100, allowOnline: true, advancedReports: false, features: ["درگاه پرداخت", "گزارش فروش"] },
+    { slug: "advanced", name: "پیشرفته", priceToman: 199000, maxProducts: 1000, allowOnline: true, advancedReports: true, features: ["گزارش‌های پیشرفته", "پشتیبانی ویژه"] },
   ];
   for (const p of plans) await db.plan.upsert({ where: { slug: p.slug }, update: {}, create: p });
 
@@ -16,6 +16,10 @@ async function main() {
     where: { username: "sara-craft" }, update: {},
     create: { ownerId: seller.id, username: "sara-craft", title: "کرفت سارا", description: "جواهرات و اکسسوری دست‌ساز", instagram: "sara.craft" },
   });
+  // نمونه: فروشنده‌ی آزمایشی پلن حرفه‌ای دارد تا پرداخت آنلاین آزمایشی قابل تست باشد (فروشنده‌های جدید رایگان‌اند)
+  const pro = await db.plan.findUnique({ where: { slug: "pro" } });
+  if (pro && (await db.subscription.count({ where: { userId: seller.id } })) === 0)
+    await db.subscription.create({ data: { userId: seller.id, planId: pro.id, endsAt: new Date(Date.now() + 365 * 864e5) } });
   const cat = await db.category.upsert({
     where: { storeId_slug: { storeId: store.id, slug: "gardan-band" } }, update: {},
     create: { storeId: store.id, name: "گردنبند", slug: "gardan-band" },

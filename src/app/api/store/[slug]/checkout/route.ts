@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { cartToken } from "@/lib/cart";
 import { getEnv } from "@/lib/env";
+import { getEntitlements } from "@/lib/subscription";
 import { notifyStore } from "@/lib/notify";
 import { availableMethods } from "@/lib/payment/methods";
 import { audit, clientIp, fail, ok, readJson, sameOrigin } from "@/lib/http";
@@ -21,7 +22,8 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
   const store = await db.store.findFirst({ where: { username: params.slug.toLowerCase(), isActive: true } });
   if (!store) return fail("فروشگاه پیدا نشد.", 404);
   const env = getEnv();
-  const methods = availableMethods(store, env);
+  const ent = await getEntitlements(store.ownerId);
+  const methods = availableMethods(store, env, ent.allowOnline);
   if (!(d.paymentMethod === "CARD_TO_CARD" ? methods.card : methods.online)) return fail("این روش پرداخت در این فروشگاه فعال نیست.", 400);
 
   // جلوگیری از سفارش تکراری (دابل‌کلیک / تلاش مجدد)

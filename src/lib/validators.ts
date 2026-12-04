@@ -76,3 +76,19 @@ export const paymentSettingsSchema = z.object({
 });
 export const paymentActionSchema = z.object({ action: z.enum(["approve", "reject"]), reason: z.string().trim().max(200).optional() });
 export const orderCodeSchema = z.object({ code: z.string().trim().toUpperCase().regex(/^SL-[A-Z0-9]{8}$/, "کد پیگیری معتبر نیست.") });
+
+// ---------- ادمین، تعرفه، پشتیبانی ----------
+export const toggleSchema = z.object({ entity: z.enum(["user", "store", "product"]), id: z.string().min(1), isActive: z.boolean() });
+export const planSchema = z.object({
+  slug: z.string().trim().regex(/^[a-z0-9-]{2,30}$/, "شناسه پلن ۲ تا ۳۰ حرف انگلیسی کوچک، عدد یا خط‌تیره باشد.").optional(),
+  name: z.string().trim().min(2, "نام پلن را وارد کنید.").max(30),
+  priceToman: z.number({ invalid_type_error: "قیمت معتبر نیست." }).int().min(0).max(1_000_000_000),
+  maxProducts: z.number({ invalid_type_error: "سقف محصول معتبر نیست." }).int().min(1).max(100_000),
+  durationDays: z.number({ invalid_type_error: "مدت معتبر نیست." }).int().min(1).max(3650),
+  allowOnline: z.boolean(), advancedReports: z.boolean(), isActive: z.boolean(),
+  features: z.array(z.string().trim().min(1).max(80)).max(10),
+});
+export const assignSchema = z.object({ phone, planSlug: z.string().min(1), days: z.number().int().min(1).max(3650).optional(), extend: z.boolean().optional() });
+export const ticketCreateSchema = z.object({ subject: z.string().trim().min(3, "موضوع را وارد کنید.").max(100), body: z.string().trim().min(5, "متن پیام را وارد کنید.").max(2000), category: z.enum(["GENERAL", "PLAN", "PAYMENT", "TECH"]).default("GENERAL") });
+export const ticketMessageSchema = z.object({ body: z.string().trim().min(1, "متن پیام را وارد کنید.").max(2000) });
+export const ticketStatusSchema = z.object({ status: z.enum(["OPEN", "IN_PROGRESS", "CLOSED"]) });

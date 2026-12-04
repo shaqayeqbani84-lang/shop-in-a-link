@@ -3,6 +3,7 @@ import CheckoutForm from "@/components/store/CheckoutForm";
 import { Alert } from "@/components/ui";
 import { findCart } from "@/lib/cart";
 import { getEnv } from "@/lib/env";
+import { getEntitlements } from "@/lib/subscription";
 import { availableMethods } from "@/lib/payment/methods";
 import { formatToman } from "@/lib/format";
 import { unitPrice } from "@/lib/pricing";
@@ -14,7 +15,7 @@ export default async function Page({ params }: { params: { slug: string } }) {
   const store = await getStore(params.slug);
   const cart = await findCart(store.id, store.username);
   if (!cart || cart.items.length === 0) redirect(`/store/${store.username}/cart`);
-  const methods = availableMethods(store, getEnv());
+  const methods = availableMethods(store, getEnv(), (await getEntitlements(store.ownerId)).allowOnline);
   if (!methods.card && !methods.online) return <Alert kind="error">این فروشگاه فعلاً امکان ثبت سفارش ندارد. بعداً دوباره سر بزنید.</Alert>;
   const subtotal = cart.items.reduce((s, it) => s + unitPrice(it.product, it.variant) * it.quantity, 0);
   return (

@@ -5,6 +5,9 @@ export const toEnDigits = (v: string) =>
 export const formatToman = (n: number) => `${toFaDigits(n.toLocaleString("en-US"))} تومان`;
 export const formatJalali = (d: Date) =>
   new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" }).format(d);
+/** «YYYY-MM-DD» (به وقت تهران) → روز و ماه شمسی کوتاه */
+export const formatJalaliDay = (key: string) => new Intl.DateTimeFormat("fa-IR-u-ca-persian", { month: "numeric", day: "numeric", timeZone: "UTC" }).format(new Date(key + "T12:00:00Z"));
+export const formatJalaliTime = (d: Date) => new Intl.DateTimeFormat("fa-IR-u-ca-persian", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Tehran" }).format(d);
 export const isValidIranMobile = (v: string) => /^09\d{9}$/.test(toEnDigits(v));
 
 /** ورودی پولی (اعداد فارسی/جداکننده هزارگان) را به عدد صحیح تبدیل می‌کند؛ نامعتبر → null */

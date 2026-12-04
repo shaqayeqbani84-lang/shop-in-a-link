@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { getEnv } from "@/lib/env";
+import { getEntitlements } from "@/lib/subscription";
 import { clientIp, fail, ok, readJson, sameOrigin } from "@/lib/http";
 import { getGateway } from "@/lib/payment";
 import { availableMethods } from "@/lib/payment/methods";
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
   if (!order || !pay || pay.method !== "ONLINE") return fail("سفارش پیدا نشد.", 404);
   if (order.status !== "AWAITING_PAYMENT" || (pay.status !== "PENDING" && pay.status !== "FAILED")) return fail("این سفارش قابل پرداخت نیست.", 409);
   const env = getEnv();
-  if (!availableMethods(order.store, env).online) return fail("پرداخت آنلاین فعال نیست.", 400);
+  if (!availableMethods(order.store, env, (await getEntitlements(order.store.ownerId)).allowOnline).online) return fail("پرداخت آنلاین فعال نیست.", 400);
   try {
     // مبلغ همیشه از پرداخت ثبت‌شده در دیتابیس است
     const r = await getGateway().request({ amountToman: pay.amountToman, description: `سفارش ${order.code}`, callbackUrl: `${env.APP_URL}/api/pay/callback`, mobile: order.address.phone });
