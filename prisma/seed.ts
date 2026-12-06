@@ -1,5 +1,10 @@
 import { PrismaClient } from "@prisma/client";
 const db = new PrismaClient();
+// داده‌ی نمایشی نباید روی دیتابیس واقعی اجرا شود (کاربر مدیر و فروشنده‌ی نمونه می‌سازد). برای production از db:bootstrap استفاده کنید.
+const host = (() => { try { return new URL(process.env.DATABASE_URL ?? "").hostname; } catch { return ""; } })();
+if (!["localhost", "127.0.0.1", "postgres", "db"].includes(host) && process.env.ALLOW_DEMO_SEED !== "true") {
+  console.error("seed فقط روی دیتابیس محلی اجرا می‌شود. برای production: npm run db:bootstrap"); process.exit(1);
+}
 
 async function main() {
   const plans = [

@@ -51,7 +51,7 @@ export default async function Home() {
         </div>
       </header>
 
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-8 md:grid-cols-2">
+      <section id="main" className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-8 md:grid-cols-2">
         <div>
           <h1 className="text-4xl font-extrabold leading-[1.5] md:text-5xl">فروشگاهت رو بساز؛<br /><span className="text-clay-500">فقط با یک لینک!</span></h1>
           <p className="mt-5 max-w-md text-lg leading-8 text-cocoa-700">محصولاتت رو یکجا نمایش بده، سفارش بگیر و فروشگاهت رو بدون نیاز به دانش فنی مدیریت کن.</p>

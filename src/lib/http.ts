@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { db } from "./db";
-export const ok = (data: Record<string, unknown> = {}) => NextResponse.json({ ok: true, ...data });
-export const fail = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status });
-export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+export const ok = (data: Record<string, unknown> = {}) => NextResponse.json({ ok: true, ...data }, { headers: { "Cache-Control": "no-store" } });
+export const fail = (error: string, status = 400) => NextResponse.json({ ok: false, error }, { status, headers: { "Cache-Control": "no-store" } });
+/** روی Vercel هدرهای x-vercel-forwarded-for / x-forwarded-for توسط پلتفرم تنظیم می‌شوند؛ پشت پراکسی دیگر باید پراکسی هدر کاربر را بازنویسی کند. */
+export const clientIp = (req: Request) => (req.headers.get("x-vercel-forwarded-for") ?? req.headers.get("x-real-ip") ?? req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
 /** محافظت CSRF: اگر Origin ارسال شده باشد باید با Host یکی باشد (کوکی هم SameSite=Lax است). */
 export function sameOrigin(req: Request) {
   const o = req.headers.get("origin");

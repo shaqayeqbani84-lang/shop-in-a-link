@@ -9,7 +9,7 @@ export default async function Layout({ children, params }: { children: React.Rea
   return (
     <div className="min-h-screen bg-cream-50">
       <StoreHeader store={store} />
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <main id="main" className="mx-auto max-w-5xl px-4 py-6">{children}</main>
       <footer className="py-8 text-center text-xs text-cocoa-700">ساخته‌شده با <span dir="ltr">Shop-in-a-Link</span></footer>
     </div>
   );

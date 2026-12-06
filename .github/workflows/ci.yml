@@ -5,6 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/test
       APP_URL: http://localhost:3000
       AUTH_SECRET: ci-only-secret-ci-only-secret-ci-only-secret
     steps:
@@ -12,6 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: npm install
+      - run: npm run audit:routes
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test

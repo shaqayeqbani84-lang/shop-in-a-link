@@ -1,7 +1,8 @@
 import { db } from "@/lib/db";
 import { cartToken } from "@/lib/cart";
 import { toFaDigits } from "@/lib/format";
-import { fail, ok, readJson, sameOrigin } from "@/lib/http";
+import { clientIp, fail, ok, readJson, sameOrigin } from "@/lib/http";
+import { rateLimit } from "@/lib/rate-limit";
 import { availableStock } from "@/lib/pricing";
 import { cartQtySchema, firstError } from "@/lib/validators";
 
@@ -13,6 +14,7 @@ async function findItem(slug: string, itemId: string) {
 }
 export async function PATCH(req: Request, { params }: { params: { slug: string; itemId: string } }) {
   if (!sameOrigin(req)) return fail("درخواست نامعتبر است.", 403);
+  if (!(await rateLimit(`cartitem:${clientIp(req)}`, 120, 10 * 60_000))) return fail("تعداد درخواست‌ها زیاد است.", 429);
   const p = cartQtySchema.safeParse(await readJson(req));
   if (!p.success) return fail(firstError(p.error));
   const item = await findItem(params.slug, params.itemId);
@@ -24,6 +26,7 @@ export async function PATCH(req: Request, { params }: { params: { slug: string; 
 }
 export async function DELETE(req: Request, { params }: { params: { slug: string; itemId: string } }) {
   if (!sameOrigin(req)) return fail("درخواست نامعتبر است.", 403);
+  if (!(await rateLimit(`cartitem:${clientIp(req)}`, 120, 10 * 60_000))) return fail("تعداد درخواست‌ها زیاد است.", 429);
   const item = await findItem(params.slug, params.itemId);
   if (!item) return fail("آیتم پیدا نشد.", 404);
   await db.cartItem.delete({ where: { id: item.id } });

@@ -6,6 +6,14 @@ import { unitPrice, variantLabel } from "@/lib/pricing";
 import { getStore } from "@/lib/storefront";
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: { slug: string; id: string } }) {
+  const store = await getStore(params.slug);
+  const p = await db.product.findFirst({ where: { id: params.id, storeId: store.id, isActive: true }, select: { name: true, description: true, images: { take: 1, orderBy: { sortOrder: "asc" }, select: { url: true } } } });
+  if (!p) return {};
+  const description = p.description.slice(0, 160) || undefined;
+  return { title: `${p.name} | ${store.title}`, description, alternates: { canonical: `/store/${store.username}/p/${params.id}` }, openGraph: { title: p.name, description, locale: "fa_IR", type: "website", images: p.images[0] ? [p.images[0].url] : undefined } };
+}
+
 export default async function Page({ params }: { params: { slug: string; id: string } }) {
   const store = await getStore(params.slug);
   const p = await db.product.findFirst({ where: { id: params.id, storeId: store.id, isActive: true }, include: { images: { orderBy: { sortOrder: "asc" } }, variants: true, category: true } });

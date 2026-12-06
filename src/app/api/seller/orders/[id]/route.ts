@@ -2,6 +2,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { audit, fail, ok, readJson } from "@/lib/http";
 import { ORDER_STATUSES, canTransition } from "@/lib/order-status";
+import { restoreStock } from "@/lib/orders";
 import { apiSellerStore } from "@/lib/seller";
 
 const schema = z.object({ status: z.enum(ORDER_STATUSES) });
@@ -20,10 +21,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     if (r.count !== 1) return false;
     if (next === "CANCELLED") {
       await tx.payment.updateMany({ where: { orderId: order.id, status: "PENDING" }, data: { status: "FAILED" } });
-      for (const i of order.items) {
-        if (i.variantId) await tx.productVariant.update({ where: { id: i.variantId }, data: { stock: { increment: i.quantity } } });
-        await tx.product.update({ where: { id: i.productId }, data: { stock: { increment: i.quantity } } });
-      }
+      await restoreStock(tx, order.items);
     }
     return true;
   });

@@ -46,7 +46,7 @@ export default function AppShell({ title, children, actions, variant = "seller" 
             </button></div>
         </header>
         {open && <div className="border-b border-cocoa-700/10 bg-white md:hidden">{nav}</div>}
-        <main className="mx-auto max-w-5xl p-5">{children}</main>
+        <main id="main" className="mx-auto max-w-5xl p-5">{children}</main>
       </div>
     </div>
   );

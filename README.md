@@ -1,4 +1,12 @@
 # Shop-in-a-Link
-فروشگاه‌ساز فارسی برای فروشندگان اینستاگرامی و تلگرامی.
+فروشگاه‌ساز فارسی برای فروشندگان اینستاگرامی و تلگرامی (Next.js، TypeScript، Prisma/PostgreSQL، Tailwind، PWA).
 
-**وضعیت: فاز ۶ (ادمین، تعرفه و اشتراک، گزارش، پشتیبانی) نوشته شد؛ هنوز اجرا و تست نشده.** راهنماها: `docs/PHASE_1_SETUP.md` تا `PHASE_6_SETUP.md` · برنامه: `docs/PHASE_PLAN.md`
+**وضعیت: کاندید انتشار 1.0.0-rc.1 — نوشته شده ولی اجرا و تست نشده.** ابتدا `docs/RELEASE_NOTES.md` را بخوانید.
+
+| فاز | موضوع | راهنما |
+|---|---|---|
+| ۰ | مستندات و معماری | `docs/` |
+| ۱–۶ | پایه، OTP، فروشگاه، ویترین/سفارش، پرداخت، ادمین/اشتراک | `docs/PHASE_N_SETUP.md` |
+| ۷ | سخت‌سازی، E2E، استقرار | `docs/RUNBOOK_DEPLOY.md` · `PRODUCTION_CHECKLIST.md` · `SECURITY_REVIEW.md` · `QA_PLAN.md` · `BACKUP_RESTORE.md` |
+
+شروع سریع توسعه: بخش «اولین اجرا» در `docs/RELEASE_NOTES.md`.
