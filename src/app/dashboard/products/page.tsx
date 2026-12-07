@@ -1,3 +1,5 @@
+import Pager from "@/components/Pager";
+import { pageArgs, parsePage } from "@/lib/paging";
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
 import LogoutButton from "@/components/LogoutButton";
@@ -8,9 +10,11 @@ import { requireSeller } from "@/lib/seller";
 export const metadata = { title: "محصولات | Shop-in-a-Link" };
 export const dynamic = "force-dynamic";
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: { page?: string } }) {
   const { store } = await requireSeller();
-  const products = await db.product.findMany({ where: { storeId: store.id }, orderBy: { createdAt: "desc" }, include: { images: { take: 1, orderBy: { sortOrder: "asc" } }, category: true } });
+  const page = parsePage(searchParams.page);
+  const total = await db.product.count({ where: { storeId: store.id } });
+  const products = await db.product.findMany({ where: { storeId: store.id }, orderBy: { createdAt: "desc" }, ...pageArgs(page), include: { images: { take: 1, orderBy: { sortOrder: "asc" } }, category: true } });
   return (
     <AppShell title="مدیریت محصولات" actions={<><ButtonLink href="/dashboard/products/new">افزودن محصول</ButtonLink><LogoutButton /></>}>
       {products.length === 0 ? (
@@ -36,6 +40,7 @@ export default async function Page() {
           </table>
         </div>
       )}
+      <Pager basePath="/dashboard/products" params={searchParams} total={total} page={page} />
     </AppShell>
   );
 }

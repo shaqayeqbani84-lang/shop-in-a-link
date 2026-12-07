@@ -1,3 +1,5 @@
+import Pager from "@/components/Pager";
+import { pageArgs, parsePage } from "@/lib/paging";
 import AppShell from "@/components/AppShell";
 import LogoutButton from "@/components/LogoutButton";
 import ActionButton from "@/components/admin/ActionButton";
@@ -9,11 +11,13 @@ import { formatJalali } from "@/lib/format";
 import { requireUser } from "@/lib/session";
 export const metadata = { title: "اشتراک‌ها | مدیریت" };
 export const dynamic = "force-dynamic";
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: { page?: string } }) {
   await requireUser(["ADMIN"]);
-  const [subs, plans] = await Promise.all([
-    db.subscription.findMany({ orderBy: { startsAt: "desc" }, take: 100, include: { plan: true, user: { select: { phone: true, store: { select: { title: true } } } } } }),
+  const page = parsePage(searchParams.page);
+  const [subs, plans, total] = await Promise.all([
+    db.subscription.findMany({ orderBy: { startsAt: "desc" }, ...pageArgs(page), include: { plan: true, user: { select: { phone: true, store: { select: { title: true } } } } } }),
     db.plan.findMany({ orderBy: { priceToman: "asc" }, select: { slug: true, name: true } }),
+    db.subscription.count(),
   ]);
   const now = new Date();
   return (
@@ -24,6 +28,7 @@ export default async function Page() {
           rows={subs.map((s) => { const eff = s.status === "ACTIVE" && s.endsAt < now ? "منقضی" : s.status === "ACTIVE" ? "فعال" : s.status === "EXPIRED" ? "منقضی" : "لغوشده";
             return [<span key="u">{s.user.store?.title ?? "—"} <span dir="ltr" className="text-xs text-cocoa-700">{s.user.phone}</span></span>, s.plan.name, <Badge key="b">{eff}</Badge>, formatJalali(s.startsAt), formatJalali(s.endsAt),
               eff === "فعال" ? <ActionButton key="a" label="لغو" endpoint={`/api/admin/subscriptions/${s.id}`} method="PATCH" confirmText="این اشتراک لغو شود؟ فروشنده به محدودیت‌های پلن رایگان برمی‌گردد." /> : "—"]; })} />
+        <Pager basePath="/admin/subscriptions" params={searchParams} total={total} page={page} />
       </div>
     </AppShell>
   );
