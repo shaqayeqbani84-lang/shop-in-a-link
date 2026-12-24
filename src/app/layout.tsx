@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Shop-in-a-Link | فروشگاه شما، فقط با یک لینک",
   description: "فروشگاه‌ساز فارسی برای فروشندگان اینستاگرامی و تلگرامی",
   manifest: "/manifest.webmanifest",
+  openGraph: { title: "Shop-in-a-Link | فروشگاه شما، فقط با یک لینک", description: "فروشگاه‌ساز فارسی برای فروشندگان اینستاگرامی و تلگرامی", locale: "fa_IR", type: "website", images: [{ url: "/og-image.jpg", width: 1200, height: 630 }] },
   icons: { icon: "/icons/icon-192.png", apple: "/icons/icon-192.png" },
 };
 export const viewport: Viewport = { themeColor: "#47301f", width: "device-width", initialScale: 1 };

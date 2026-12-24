@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingBag, UserRound, Plus, Rocket, Play, Store, Package, TrendingUp, Headphones, UserPlus, Share2, Check, ArrowLeft, Gift, Send, Instagram, Linkedin } from "lucide-react";
+import { ShoppingBag, UserRound, Plus, Rocket, Play, Store, Package, TrendingUp, Headphones, UserPlus, Share2, Check, ArrowLeft, Send, Instagram, Linkedin } from "lucide-react";
 import { db } from "@/lib/db";
 import { toFaDigits } from "@/lib/format";
 import NewsletterForm from "@/components/NewsletterForm";
@@ -60,18 +60,7 @@ export default async function Home() {
             <Link href="/store/sara-craft" className="btn btn-ghost"><Play className="size-4" aria-hidden />مشاهده نمونه فروشگاه</Link>
           </div>
         </div>
-        {/* نمونه گرافیکی؛ تصویر واقعی را بعداً با <Image> جایگزین کنید */}
-        <div aria-hidden className="relative mx-auto h-72 w-full max-w-lg md:h-80">
-          <div className="absolute inset-x-0 top-0 mx-auto h-60 w-[85%] rounded-2xl border-[6px] border-cocoa-900 bg-cream-200 p-4 shadow-soft">
-            <div className="mb-3 h-3 w-1/3 rounded bg-cocoa-700/30" />
-            <div className="mb-3 h-20 rounded-xl bg-gradient-to-l from-cream-300 to-cream-100" />
-            <div className="grid grid-cols-5 gap-2">{[0,1,2,3,4].map(i => <div key={i} className="h-14 rounded-lg bg-white/80" />)}</div>
-          </div>
-          <div className="absolute bottom-0 start-2 h-52 w-28 rounded-[1.4rem] border-[5px] border-cocoa-900 bg-white p-2 shadow-soft">
-            <div className="mb-2 h-3 w-2/3 rounded bg-cocoa-700/30" />
-            <div className="grid grid-cols-2 gap-1.5">{[0,1,2,3].map(i => <div key={i} className="h-16 rounded-md bg-cream-200" />)}</div>
-          </div>
-        </div>
+        <img src="/images/hero-showcase.webp" alt="نمونه فروشگاه اینترنتی Shop-in-a-Link روی موبایل کنار کیف و سبد خرید" width={1200} height={675} fetchPriority="high" className="mx-auto w-full max-w-xl rounded-3xl shadow-soft" />
       </section>
 
       <section className="mx-auto max-w-6xl px-5">
@@ -130,7 +119,7 @@ export default async function Home() {
             <p className="mt-2 text-sm text-cocoa-700">از همین حالا شروع کن و فروشت رو چند برابر کن.</p>
             <Link href="/register" className="btn btn-primary mt-5"><Rocket className="size-4" aria-hidden />ساخت فروشگاه رایگان</Link>
           </div>
-          <Gift className="hidden size-24 shrink-0 text-clay-500 sm:block" aria-hidden />
+          <img src="/images/banner-fashion.webp" alt="" width={900} height={506} loading="lazy" className="hidden h-32 w-52 shrink-0 rounded-2xl object-cover sm:block" />
         </div>
         <div className="space-y-3">
           {faqs.map(([q, a]) => (

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
 
 export const envSchema = z
@@ -32,10 +33,19 @@ export const envSchema = z
 
 export type Env = z.infer<typeof envSchema>;
 let cached: Env | undefined;
+let warned = false;
 /** اعتبارسنجی متغیرهای محیطی؛ خطا فقط نام متغیر را می‌گوید، نه مقدار آن را. */
 export function getEnv(source: Record<string, string | undefined> = process.env): Env {
   if (source === process.env && cached) return cached;
-  const r = envSchema.safeParse(source);
+  // متغیرهای خالی (مثل CRON_SECRET="" در .env.example) یعنی «تنظیم نشده»، نه مقدار نامعتبر
+  const clean = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v !== ""));
+  // فقط توسعه: اگر AUTH_SECRET تنظیم نشده باشد، یک مقدار موقت و ثابت (وابسته به آدرس دیتابیس) استفاده می‌شود تا برنامه بالا بیاید.
+  // در production هرگز؛ آنجا AUTH_SECRET اجباری است.
+  if (!clean.AUTH_SECRET && (clean.NODE_ENV ?? "development") !== "production") {
+    clean.AUTH_SECRET = createHash("sha256").update("dev-only:" + (clean.DATABASE_URL ?? "")).digest("hex");
+    if (!warned) { warned = true; console.warn("[dev] AUTH_SECRET تنظیم نشده؛ از مقدار موقت توسعه استفاده می‌شود. برای محیط واقعی حتماً در .env تنظیم کنید."); }
+  }
+  const r = envSchema.safeParse(clean);
   if (!r.success) throw new Error("پیکربندی نامعتبر: " + r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join(" | "));
   if (source === process.env) cached = r.data;
   return r.data;

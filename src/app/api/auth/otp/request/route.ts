@@ -28,5 +28,5 @@ export async function POST(req: Request) {
   catch { return fail("ارسال پیامک ناموفق بود. دوباره تلاش کنید.", 502); }
   await audit("OTP_REQUESTED", req, undefined, { phone: maskPhone(phone) });
   // پاسخ برای شماره‌ی ثبت‌شده و ثبت‌نشده یکسان است (جلوگیری از شناسایی کاربران).
-  return ok(shouldExposeOtp(env) ? { debugCode: code } : {});
+  return ok(shouldExposeOtp(env) ? { debugCode: code } : env.NODE_ENV !== "production" ? { debugOff: true } : {}); // debugOff فقط خارج از production (راهنمای توسعه‌دهنده)
 }
