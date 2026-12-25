@@ -54,7 +54,7 @@ export default function OtpForm({ submitLabel }: { submitLabel: string }) {
           <p className="mt-1 text-xs text-cocoa-700">کد در کادر زیر خودکار پر شد؛ «تأیید و ورود» را بزنید.</p>
         </div>
       )}
-      {debugOff && <Alert>نمایش کد آزمایشی خاموش است. در فایل .env مقدار OTP_DEBUG_SHOW_CODE را "true" کنید و سرور را دوباره اجرا کنید.</Alert>}
+      {debugOff && <Alert>نمایش کد آزمایشی خاموش است. در فایل .env مقدار OTP_DEBUG_SHOW_CODE را &quot;true&quot; کنید و سرور را دوباره اجرا کنید.</Alert>}
       <Field id="code" label="کد تأیید" ltr inputMode="numeric" autoComplete="one-time-code" hint="کد ۶ رقمی ارسال‌شده به موبایل شما" value={code} onChange={(e) => setCode(e.target.value)} />
       {error && <Alert kind="error">{error}</Alert>}
       <Button type="submit" loading={loading} className="w-full">{submitLabel}</Button>
