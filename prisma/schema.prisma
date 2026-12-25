@@ -207,6 +207,7 @@ model Order {
   address Address @relation(fields: [addressId], references: [id])
   items OrderItem[]
   payments Payment[]
+  statusLogs OrderStatusLog[]
   @@index([storeId, status])
   @@index([storeId, createdAt])
 }
@@ -338,4 +339,16 @@ model Notification {
   createdAt DateTime @default(now())
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
   @@index([storeId, readAt, createdAt])
+}
+
+
+model OrderStatusLog {
+  id String @id @default(cuid())
+  orderId String
+  fromStatus OrderStatus?
+  toStatus OrderStatus
+  by String
+  createdAt DateTime @default(now())
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  @@index([orderId, createdAt])
 }
