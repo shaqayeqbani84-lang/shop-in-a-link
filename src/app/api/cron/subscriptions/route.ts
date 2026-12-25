@@ -30,6 +30,7 @@ export async function GET(req: Request) {
       if (r.count !== 1) return false; // هم‌زمان تغییر کرده
       await tx.payment.updateMany({ where: { orderId: o.id, status: { in: ["PENDING", "FAILED"] } }, data: { status: "FAILED" } });
       await restoreStock(tx, o.items);
+      await tx.orderStatusLog.create({ data: { orderId: o.id, fromStatus: "AWAITING_PAYMENT", toStatus: "CANCELLED", by: "SYSTEM" } });
       return true;
     });
     if (done) { expired++; await notifyStore(o.storeId, { type: "ORDER_EXPIRED", title: `سفارش ${o.code} به‌دلیل پرداخت‌نشدن لغو شد`, orderId: o.id }); }

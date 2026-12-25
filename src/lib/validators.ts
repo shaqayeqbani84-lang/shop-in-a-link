@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { toEnDigits } from "./format";
 import { isValidCard, normalizeCard } from "./card";
+import { shippingMethodSchema } from "./shipping";
+import { THEME_KEYS } from "./theme";
 
 export const phone = z.string().trim().transform(toEnDigits).refine((v) => /^09\d{9}$/.test(v), "شماره موبایل معتبر نیست (مثال: ۰۹۱۲۳۴۵۶۷۸۹).");
 export const otpCode = z.string().trim().transform(toEnDigits).refine((v) => /^\d{6}$/.test(v), "کد تأیید ۶ رقم است.");
@@ -10,7 +12,7 @@ export const firstError = (e: z.ZodError) => e.issues[0]?.message ?? "اطلاع
 
 // ---------- فروشگاه و کاتالوگ ----------
 const RESERVED = ["admin", "api", "store", "login", "register", "dashboard", "support", "help", "pricing", "features", "terms", "privacy", "track", "offline"];
-const username = z.string().trim().toLowerCase()
+export const username = z.string().trim().toLowerCase()
   .regex(/^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$/, "نام کاربری ۳ تا ۳۰ حرف انگلیسی کوچک، عدد یا خط‌تیره باشد.")
   .refine((v) => !RESERVED.includes(v), "این نام کاربری مجاز نیست.");
 const opt = (re: RegExp, msg: string) => z.string().trim().max(40).regex(re, msg).or(z.literal("")).optional();
@@ -21,6 +23,10 @@ export const storeUpdateSchema = z.object({
   instagram: opt(/^[A-Za-z0-9._]{1,30}$/, "آیدی اینستاگرام معتبر نیست."),
   telegram: opt(/^[A-Za-z0-9_]{5,32}$/, "آیدی تلگرام معتبر نیست."),
   shippingFeeToman: z.number({ invalid_type_error: "هزینه ارسال معتبر نیست." }).int().min(0).max(10_000_000).optional(),
+  contactPhone: z.string().trim().transform(toEnDigits).refine((v) => v === "" || /^0\d{9,10}$/.test(v), "شماره تماس معتبر نیست.").optional(),
+  contactEmail: z.string().trim().max(80).refine((v) => v === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "ایمیل معتبر نیست.").optional(),
+  themeColor: z.enum(THEME_KEYS).optional(),
+  shippingMethods: z.array(shippingMethodSchema).max(3, "حداکثر ۳ روش ارسال.").optional(),
 });
 export const storeCreateSchema = storeUpdateSchema.extend({ username });
 export const categorySchema = z.object({ name: z.string().trim().min(2, "نام دسته حداقل ۲ حرف است.").max(40) });
@@ -59,6 +65,7 @@ export const checkoutSchema = z.object({
   line: z.string().trim().min(5, "نشانی را کامل وارد کنید.").max(300),
   note: z.string().trim().max(300).optional(),
   paymentMethod: z.enum(["ONLINE", "CARD_TO_CARD"], { errorMap: () => ({ message: "روش پرداخت را انتخاب کنید." }) }),
+  shippingId: z.string().max(20).optional(),
   idempotencyKey: z.string().min(16).max(64),
 });
 export const trackSchema = z.object({ code: z.string().trim().toUpperCase().regex(/^SL-[A-Z0-9]{8}$/, "کد پیگیری معتبر نیست."), phone });
@@ -78,7 +85,7 @@ export const paymentActionSchema = z.object({ action: z.enum(["approve", "reject
 export const orderCodeSchema = z.object({ code: z.string().trim().toUpperCase().regex(/^SL-[A-Z0-9]{8}$/, "کد پیگیری معتبر نیست.") });
 
 // ---------- ادمین، تعرفه، پشتیبانی ----------
-export const toggleSchema = z.object({ entity: z.enum(["user", "store", "product"]), id: z.string().min(1), isActive: z.boolean() });
+export const toggleSchema = z.object({ entity: z.enum(["user", "store", "storeFeatured", "product"]), id: z.string().min(1), isActive: z.boolean() });
 export const planSchema = z.object({
   slug: z.string().trim().regex(/^[a-z0-9-]{2,30}$/, "شناسه پلن ۲ تا ۳۰ حرف انگلیسی کوچک، عدد یا خط‌تیره باشد.").optional(),
   name: z.string().trim().min(2, "نام پلن را وارد کنید.").max(30),
@@ -92,3 +99,7 @@ export const assignSchema = z.object({ phone, planSlug: z.string().min(1), days:
 export const ticketCreateSchema = z.object({ subject: z.string().trim().min(3, "موضوع را وارد کنید.").max(100), body: z.string().trim().min(5, "متن پیام را وارد کنید.").max(2000), category: z.enum(["GENERAL", "PLAN", "PAYMENT", "TECH"]).default("GENERAL") });
 export const ticketMessageSchema = z.object({ body: z.string().trim().min(1, "متن پیام را وارد کنید.").max(2000) });
 export const ticketStatusSchema = z.object({ status: z.enum(["OPEN", "IN_PROGRESS", "CLOSED"]) });
+
+export const cartItemUpdateSchema = z.object({ quantity: z.number().int().min(1, "تعداد حداقل ۱ است.").max(20, "حداکثر ۲۰ عدد.").optional(), variantId: z.string().min(1).optional() })
+  .refine((d) => d.quantity !== undefined || d.variantId !== undefined, "تغییری ارسال نشده است.");
+export const usernameChangeSchema = z.object({ username });

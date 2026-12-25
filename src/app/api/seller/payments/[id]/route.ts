@@ -20,6 +20,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     if (r.count !== 1) return false;
     const o = await tx.order.updateMany({ where: { id: pay.orderId, status: { in: WAITING } }, data: { status: approve ? "REVIEWING" : "AWAITING_PAYMENT" } });
     if (o.count !== 1) throw new Error("order_state_changed"); // برگشت کامل تراکنش
+    await tx.orderStatusLog.create({ data: { orderId: pay.orderId, fromStatus: pay.order.status, toStatus: approve ? "REVIEWING" : "AWAITING_PAYMENT", by: "SELLER" } });
     return true;
   }).catch(() => false);
   if (!done) return fail("وضعیت هم‌زمان تغییر کرده است. صفحه را تازه کنید.", 409);

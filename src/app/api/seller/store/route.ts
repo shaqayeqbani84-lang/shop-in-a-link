@@ -33,6 +33,16 @@ export async function PATCH(req: Request) {
   const p = storeUpdateSchema.safeParse(await readJson(req));
   if (!p.success) return fail(firstError(p.error));
   const d = p.data;
-  await db.store.update({ where: { id: c.store.id }, data: { title: d.title, description: d.description || null, instagram: d.instagram || null, telegram: d.telegram || null, shippingFeeToman: d.shippingFeeToman ?? 0 } });
+  const methods = d.shippingMethods;
+  await db.store.update({
+    where: { id: c.store.id },
+    data: {
+      title: d.title, description: d.description || null, instagram: d.instagram || null, telegram: d.telegram || null,
+      ...(d.contactPhone !== undefined ? { contactPhone: d.contactPhone || null } : {}),
+      ...(d.contactEmail !== undefined ? { contactEmail: d.contactEmail || null } : {}),
+      ...(d.themeColor ? { themeColor: d.themeColor } : {}),
+      ...(methods ? { shippingMethods: methods, shippingFeeToman: methods[0]?.feeToman ?? 0 } : d.shippingFeeToman !== undefined ? { shippingFeeToman: d.shippingFeeToman } : {}),
+    },
+  });
   return ok();
 }

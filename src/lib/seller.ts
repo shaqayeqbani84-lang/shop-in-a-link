@@ -14,7 +14,7 @@ export async function apiSeller(req: Request) {
 }
 export async function apiSellerStore(req: Request) {
   const c = await apiSeller(req);
-  if ("error" in c) return c;
+  if (c.error) return { error: c.error };
   if (!c.store) return { error: fail("ابتدا فروشگاه خود را بسازید.", 409) };
   if (!c.store.isActive) return { error: fail("فروشگاه شما غیرفعال شده است.", 403) };
   return { user: c.user, store: c.store };

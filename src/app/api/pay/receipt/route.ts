@@ -33,6 +33,7 @@ export async function POST(req: Request) {
     db.paymentReceipt.upsert({ where: { paymentId: pay.id }, update: { mime: type.mime, data: buf }, create: { paymentId: pay.id, mime: type.mime, data: buf } }),
     db.payment.update({ where: { id: pay.id }, data: { status: "PENDING", rejectReason: null } }),
     db.order.update({ where: { id: order.id }, data: { status: "AWAITING_PAYMENT_REVIEW" } }),
+    ...(order.status !== "AWAITING_PAYMENT_REVIEW" ? [db.orderStatusLog.create({ data: { orderId: order.id, fromStatus: order.status, toStatus: "AWAITING_PAYMENT_REVIEW", by: "CUSTOMER" } })] : []),
   ]);
   await notifyStore(order.storeId, { type: "RECEIPT_UPLOADED", title: `رسید پرداخت سفارش ${order.code} ارسال شد`, orderId: order.id });
   return ok();

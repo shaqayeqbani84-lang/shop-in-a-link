@@ -32,7 +32,8 @@ export async function GET(req: Request) {
     // فقط یک‌بار (کال‌بک هم‌زمان count=0 می‌گیرد)
     const r = await tx.payment.updateMany({ where: { id: pay.id, status: "PENDING" }, data: { status: "PAID", refId: v.refId ?? null } });
     if (r.count !== 1) return false;
-    await tx.order.updateMany({ where: { id: pay.orderId, status: "AWAITING_PAYMENT" }, data: { status: "REVIEWING" } });
+    const moved = await tx.order.updateMany({ where: { id: pay.orderId, status: "AWAITING_PAYMENT" }, data: { status: "REVIEWING" } });
+    if (moved.count === 1) await tx.orderStatusLog.create({ data: { orderId: pay.orderId, fromStatus: "AWAITING_PAYMENT", toStatus: "REVIEWING", by: "GATEWAY" } });
     return true;
   });
   if (paid) {

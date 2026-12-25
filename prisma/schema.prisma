@@ -98,6 +98,14 @@ model Store {
   shippingFeeToman Int @default(0)
   acceptCard Boolean @default(true)
   acceptOnline Boolean @default(true)
+  logoUrl String?
+  bannerUrl String?
+  themeColor String @default("brown")
+  contactPhone String?
+  contactEmail String?
+  usernameChangedAt DateTime?
+  shippingMethods Json @default("[]")
+  featured Boolean @default(false)
   notifications Notification[]
   isActive Boolean @default(true)
   createdAt DateTime @default(now())
@@ -199,6 +207,7 @@ model Order {
   addressId String
   status OrderStatus @default(NEW)
   shippingToman Int @default(0)
+  shippingMethod String?
   totalToman Int
   note String?
   idempotencyKey String? @unique
@@ -340,7 +349,6 @@ model Notification {
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
   @@index([storeId, readAt, createdAt])
 }
-
 
 model OrderStatusLog {
   id String @id @default(cuid())

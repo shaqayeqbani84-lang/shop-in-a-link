@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { toFaDigits } from "@/lib/format";
 import NewsletterForm from "@/components/NewsletterForm";
 import MobileMenu from "@/components/MobileMenu";
+import ProductCard from "@/components/store/ProductCard";
 
 export const dynamic = "force-dynamic";
 
@@ -27,11 +28,15 @@ const faqs = [
 const fallbackPlans = [
   { slug: "free", name: "رایگان", priceToman: 0, sub: "شروع حرفه‌ای با امکانات پایه", items: ["ساخت فروشگاه", "افزودن تا ۱۰ محصول", "دریافت سفارش"] },
   { slug: "pro", name: "حرفه‌ای", priceToman: 99000, sub: "مناسب برای کسب‌وکارهای در حال رشد", items: ["مدیریت پیشرفته سفارش‌ها", "افزایش فروش", "شخصی‌سازی فروشگاه"] },
-  { slug: "advanced", name: "پیشرفته", priceToman: 199000, sub: "برای فروشندگان حرفه‌ای", items: ["گزارش‌های پیشرفته", "پشتیبانی ویژه", "امکانات بیشتر"] },
+  { slug: "advanced", name: "تجاری", priceToman: 199000, sub: "برای کسب‌وکارهای بزرگ‌تر", items: ["گزارش‌های پیشرفته", "پشتیبانی ویژه", "امکانات بیشتر"] },
 ];
 
 export default async function Home() {
   const dbPlans = await db.plan.findMany({ where: { isActive: true }, orderBy: { priceToman: "asc" } }).catch(() => []);
+  const featured = await db.store.findMany({
+    where: { featured: true, isActive: true, products: { some: { isActive: true } } }, orderBy: { createdAt: "asc" }, take: 3,
+    include: { products: { where: { isActive: true }, take: 4, orderBy: { createdAt: "asc" }, include: { images: { take: 1, orderBy: { sortOrder: "asc" } } } } },
+  }).catch(() => []);
   const plans = fallbackPlans.map((f) => {
     const d = dbPlans.find((p) => p.slug === f.slug);
     return d ? { ...f, name: d.name, priceToman: d.priceToman } : f;
@@ -57,7 +62,7 @@ export default async function Home() {
           <p className="mt-5 max-w-md text-lg leading-8 text-cocoa-700">محصولاتت رو یکجا نمایش بده، سفارش بگیر و فروشگاهت رو بدون نیاز به دانش فنی مدیریت کن.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/register" className="btn btn-primary"><Rocket className="size-4" aria-hidden />ساخت فروشگاه رایگان</Link>
-            <Link href="/store/sara-craft" className="btn btn-ghost"><Play className="size-4" aria-hidden />مشاهده نمونه فروشگاه</Link>
+            <Link href={featured[0] ? `/store/${featured[0].username}` : "/features"} className="btn btn-ghost"><Play className="size-4" aria-hidden />مشاهده نمونه فروشگاه</Link>
           </div>
         </div>
         <img src="/images/hero-showcase.webp" alt="نمونه فروشگاه اینترنتی Shop-in-a-Link روی موبایل کنار کیف و سبد خرید" width={1200} height={675} fetchPriority="high" className="mx-auto w-full max-w-xl rounded-3xl shadow-soft" />
@@ -87,6 +92,29 @@ export default async function Home() {
           ))}
         </ol>
       </section>
+
+      <section className="mx-auto max-w-6xl px-5 pb-14" aria-label="پیش‌نمایش پنل مدیریت">
+        <SectionTitle>پنل مدیریت ساده و کامل</SectionTitle>
+        <PanelPreview />
+      </section>
+
+      {featured.length > 0 && (
+        <section className="mx-auto max-w-6xl px-5 pb-14">
+          <SectionTitle>نمونه فروشگاه‌ها</SectionTitle>
+          <div className="space-y-8">
+            {featured.map((s) => (
+              <div key={s.id} className="overflow-hidden rounded-3xl bg-white shadow-soft">
+                <div className="relative h-32 bg-gradient-to-l from-cream-300 to-cream-200 md:h-40">
+                  {s.bannerUrl && <img src={s.bannerUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />}
+                  <div className="absolute inset-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/50 to-transparent p-4 text-white">
+                    <div className="flex items-center gap-3">{s.logoUrl && <img src={s.logoUrl} alt="" loading="lazy" className="size-12 rounded-full border-2 border-white object-cover" />}<div><h3 className="text-lg font-extrabold">{s.title}</h3>{s.description && <p className="text-xs text-white/90">{s.description}</p>}</div></div>
+                    <Link href={`/store/${s.username}`} className="btn btn-primary !py-2 text-xs">مشاهده فروشگاه</Link>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4 p-4 md:grid-cols-4">{s.products.map((pr) => <ProductCard key={pr.id} slug={s.username} p={pr} />)}</div>
+              </div>))}
+          </div>
+        </section>)}
 
       <section className="mx-auto max-w-6xl px-5 pb-14">
         <SectionTitle>پلن‌های اشتراک</SectionTitle>
@@ -173,6 +201,23 @@ function FooterCol({ title, links }: { title: string; links: string[][] }) {
     <div>
       <h4 className="mb-3 font-bold">{title}</h4>
       <ul className="space-y-2 text-sm text-cream-200">{links.map(([t, h]) => <li key={t}><Link href={h} className="hover:text-white">{t}</Link></li>)}</ul>
+    </div>
+  );
+}
+
+/** پیش‌نمایش ثابت و نمونه‌ی پنل فروشنده (اعداد نمایشی‌اند و داده‌ی واقعی نیستند). */
+function PanelPreview() {
+  const bars = [30, 45, 38, 60, 52, 75, 68, 90];
+  return (
+    <div aria-hidden className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-cocoa-700/10 bg-white shadow-soft">
+      <div className="flex">
+        <div className="hidden w-40 shrink-0 space-y-2 border-e border-cocoa-700/10 p-4 text-xs sm:block">{["داشبورد", "محصولات", "سفارش‌ها", "گزارش‌ها", "تنظیمات"].map((t, i) => <p key={t} className={`rounded-lg px-3 py-2 ${i === 0 ? "bg-cream-200 font-bold" : "text-cocoa-700"}`}>{t}</p>)}</div>
+        <div className="flex-1 space-y-4 p-5">
+          <div className="grid grid-cols-3 gap-3 text-center text-xs">{[["سفارش جدید", "۱۲"], ["محصولات", "۴۸"], ["فروش امروز", "۲٫۴ م"]].map(([t, v]) => <div key={t} className="rounded-xl bg-cream-100 p-3"><p className="text-cocoa-700">{t}</p><p className="text-lg font-extrabold">{v}</p></div>)}</div>
+          <div className="flex h-24 items-end gap-2">{bars.map((h, i) => <div key={i} className="flex-1 rounded-t bg-clay-400" style={{ height: `${h}%` }} />)}</div>
+          <p className="text-center text-[11px] text-cocoa-700">نمونه‌ی نمایشی</p>
+        </div>
+      </div>
     </div>
   );
 }

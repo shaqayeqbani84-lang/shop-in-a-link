@@ -16,7 +16,7 @@ const MSG: Record<string, [string, "success" | "error" | "info"]> = {
 /** فقط کد، مبلغ، وضعیت و دستور پرداخت نمایش داده می‌شود؛ نام و نشانی مشتری هرگز. */
 export default async function Page({ params, searchParams }: { params: { slug: string; code: string }; searchParams: { pay?: string } }) {
   if (!/^SL-[A-Z0-9]{8}$/.test(params.code)) notFound();
-  const o = await db.order.findFirst({ where: { code: params.code, store: { username: params.slug.toLowerCase() } }, include: { store: { select: { cardNumber: true, cardHolder: true } }, payments: { include: { receipt: { select: { id: true } } } } } });
+  const o = await db.order.findFirst({ where: { code: params.code, store: { username: params.slug.toLowerCase() } }, include: { items: true, store: { select: { cardNumber: true, cardHolder: true } }, payments: { include: { receipt: { select: { id: true } } } } } });
   if (!o) notFound();
   const pay = o.payments[0];
   const waiting = o.status === "AWAITING_PAYMENT" || o.status === "AWAITING_PAYMENT_REVIEW";
@@ -27,6 +27,10 @@ export default async function Page({ params, searchParams }: { params: { slug: s
       <p>کد پیگیری: <span dir="ltr" className="block text-2xl font-extrabold tracking-wider">{o.code}</span></p>
       <p className="text-sm">مبلغ قابل پرداخت: <b>{formatToman(o.totalToman)}</b> — وضعیت: <b>{STATUS_LABEL[o.status]}</b></p>
       {note && <Alert kind={note[1]}>{note[0]}</Alert>}
+      <div className="rounded-2xl bg-cream-100 p-4 text-start text-sm"><h2 className="mb-2 font-bold">خلاصه خرید</h2>
+        <ul className="space-y-1">{o.items.map((i) => <li key={i.id} className="flex justify-between gap-3"><span>{i.nameSnapshot} × {toFaDigits(i.quantity)}</span><span>{formatToman(i.unitPriceToman * i.quantity)}</span></li>)}
+          <li className="flex justify-between border-t border-cocoa-700/10 pt-1 text-cocoa-700"><span>هزینه ارسال{o.shippingMethod ? ` (${o.shippingMethod})` : ""}</span><span>{o.shippingToman ? formatToman(o.shippingToman) : "رایگان"}</span></li>
+          <li className="flex justify-between font-extrabold"><span>جمع کل</span><span>{formatToman(o.totalToman)}</span></li></ul></div>
       {pay?.method === "CARD_TO_CARD" && waiting && pay.status !== "PAID" && (
         <div className="space-y-3 rounded-2xl bg-cream-100 p-4 text-sm">
           <p className="font-bold">پرداخت کارت‌به‌کارت</p>

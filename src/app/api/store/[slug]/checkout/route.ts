@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { cartToken } from "@/lib/cart";
 import { getEnv } from "@/lib/env";
+import { getShippingMethods } from "@/lib/shipping";
 import { getEntitlements } from "@/lib/subscription";
 import { notifyStore } from "@/lib/notify";
 import { availableMethods } from "@/lib/payment/methods";
@@ -25,6 +26,9 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
   const ent = await getEntitlements(store.ownerId);
   const methods = availableMethods(store, env, ent.allowOnline);
   if (!(d.paymentMethod === "CARD_TO_CARD" ? methods.card : methods.online)) return fail("این روش پرداخت در این فروشگاه فعال نیست.", 400);
+  const shippingOptions = getShippingMethods(store);
+  const chosenShipping = shippingOptions.find((m) => m.id === d.shippingId) ?? (shippingOptions.length === 1 ? shippingOptions[0] : null);
+  if (!chosenShipping) return fail("روش ارسال را انتخاب کنید.", 400);
 
   // جلوگیری از سفارش تکراری (دابل‌کلیک / تلاش مجدد)
   const dup = await db.order.findUnique({ where: { idempotencyKey: d.idempotencyKey } });
@@ -54,14 +58,15 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
         subtotal += unit * it.quantity;
         lines.push({ productId: product.id, variantId: variant?.id ?? null, nameSnapshot: variant ? `${product.name} (${variantLabel(variant)})` : product.name, unitPriceToman: unit, quantity: it.quantity });
       }
-      const shipping = store.shippingFeeToman;
+      const shipping = chosenShipping.feeToman; // هزینه فقط از تنظیمات فروشگاه
       const total = subtotal + shipping;
       const address = await tx.address.create({ data: { fullName: d.fullName, phone: d.phone, province: d.province, city: d.city, postalCode: d.postalCode, line: d.line } });
       const orderCode = generateOrderCode();
       const order = await tx.order.create({
-        data: { code: orderCode, storeId: store.id, addressId: address.id, status: "AWAITING_PAYMENT", shippingToman: shipping, totalToman: total, note: d.note || null, idempotencyKey: d.idempotencyKey, items: { create: lines } },
+        data: { code: orderCode, storeId: store.id, addressId: address.id, status: "AWAITING_PAYMENT", shippingToman: shipping, shippingMethod: chosenShipping.name, totalToman: total, note: d.note || null, idempotencyKey: d.idempotencyKey, items: { create: lines } },
       });
       await tx.payment.create({ data: { orderId: order.id, method: d.paymentMethod, amountToman: total, isSandbox: d.paymentMethod === "ONLINE" && env.PAYMENT_MODE !== "live" } });
+      await tx.orderStatusLog.create({ data: { orderId: order.id, toStatus: "AWAITING_PAYMENT", by: "CUSTOMER" } });
       await tx.cart.delete({ where: { id: cart.id } });
       return orderCode;
     });

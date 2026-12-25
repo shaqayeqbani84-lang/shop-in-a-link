@@ -15,6 +15,9 @@ export async function POST(req: Request) {
     if (!u) return fail("کاربر پیدا نشد.", 404);
     if (u.role === "ADMIN") return fail("وضعیت مدیر از این مسیر قابل تغییر نیست.", 409);
     await db.$transaction([db.user.update({ where: { id }, data: { isActive } }), ...(isActive ? [] : [db.session.deleteMany({ where: { userId: id } })])]);
+  } else if (entity === "storeFeatured") {
+    const r = await db.store.updateMany({ where: { id }, data: { featured: isActive } });
+    if (!r.count) return fail("فروشگاه پیدا نشد.", 404);
   } else if (entity === "store") {
     const r = await db.store.updateMany({ where: { id }, data: { isActive } });
     if (!r.count) return fail("فروشگاه پیدا نشد.", 404);

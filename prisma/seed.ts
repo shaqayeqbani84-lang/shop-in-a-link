@@ -57,6 +57,15 @@ const STORES: S[] = [
     ] },
 ];
 
+const SHIP = (post: number, courier: number) => [{ id: "post", name: "پست پیشتاز", feeToman: post }, { id: "courier", name: "پیک موتوری (شهر تهران)", feeToman: courier }, { id: "pickup", name: "تحویل حضوری", feeToman: 0 }];
+const EXTRA: Record<string, { themeColor: string; contactPhone: string; contactEmail?: string; banner: string; logo: string; ship: ReturnType<typeof SHIP> }> = {
+  "sara-craft": { themeColor: "brown", contactPhone: "02112345601", banner: "/demo/banner-sara.webp", logo: "/demo/handbag.webp", ship: SHIP(60000, 90000) },
+  "beauty-house": { themeColor: "rose", contactPhone: "02112345602", contactEmail: "info@beauty-house.example", banner: "/demo/banner-beauty.webp", logo: "/demo/perfume.webp", ship: SHIP(55000, 85000) },
+  "mode-beige": { themeColor: "forest", contactPhone: "02112345603", banner: "/demo/banner-mode.webp", logo: "/demo/scarf.webp", ship: SHIP(65000, 95000) },
+  "bag-shoe-arena": { themeColor: "navy", contactPhone: "02112345604", banner: "/demo/banner-arena.webp", logo: "/demo/shoe-a.webp", ship: SHIP(70000, 100000) },
+  "gift-decor": { themeColor: "plum", contactPhone: "02112345605", contactEmail: "hello@gift-decor.example", banner: "/demo/banner-gift.webp", logo: "/demo/gift.webp", ship: SHIP(50000, 80000) },
+};
+
 async function main() {
   const plans = [
     { slug: "free", name: "رایگان", priceToman: 0, maxProducts: 10, allowOnline: false, advancedReports: false, features: ["فروشگاه اختصاصی", "کارت‌به‌کارت"] },
@@ -70,7 +79,12 @@ async function main() {
 
   for (const s of STORES) {
     const owner = await db.user.upsert({ where: { phone: s.phone }, update: {}, create: { name: s.owner, phone: s.phone, role: "SELLER" } });
-    const base = { title: s.title, description: s.description, instagram: s.instagram, cardNumber: "4111111111111111", cardHolder: s.owner };
+    const x = EXTRA[s.username];
+    const base = {
+      title: s.title, description: s.description, instagram: s.instagram, cardNumber: "4111111111111111", cardHolder: s.owner,
+      themeColor: x.themeColor, contactPhone: x.contactPhone, contactEmail: x.contactEmail ?? null, logoUrl: x.logo, bannerUrl: x.banner,
+      shippingMethods: x.ship, shippingFeeToman: x.ship[0].feeToman, featured: true,
+    };
     const store = await db.store.upsert({ where: { username: s.username }, update: base, create: { ownerId: owner.id, username: s.username, ...base } });
     // فروشنده‌های نمونه پلن حرفه‌ای دارند تا پرداخت آنلاین آزمایشی قابل تست باشد (فروشنده‌ی جدید واقعی رایگان است)
     if (pro && (await db.subscription.count({ where: { userId: owner.id } })) === 0)

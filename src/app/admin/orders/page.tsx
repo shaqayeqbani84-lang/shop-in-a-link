@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: { status?: 
   return (
     <AppShell variant="admin" title="سفارش‌های پلتفرم" actions={<LogoutButton />}>
       <nav aria-label="فیلتر وضعیت" className="mb-4 flex flex-wrap gap-2"><Link href="/admin/orders" className={chip(!status)}>همه</Link>{ORDER_STATUSES.map((s) => <Link key={s} href={`/admin/orders?status=${s}`} className={chip(s === status)}>{STATUS_LABEL[s]}</Link>)}</nav>
-      <DataTable headers={["کد", "فروشگاه", "مبلغ", "وضعیت", "تاریخ", ""]} rows={orders.map((o) => [<span key="c" dir="ltr" className="font-bold">{o.code}</span>, o.store.title, formatToman(o.totalToman), <Badge key="b">{STATUS_LABEL[o.status]}</Badge>, formatJalali(o.createdAt), <Link key="l" href={`/admin/orders/${o.id}`} className="font-bold underline">جزئیات</Link>])} />
+      <DataTable headers={["کد", "فروشگاه", "مبلغ", "وضعیت", "تاریخ"]} rows={orders.map((o) => [<span key="c" dir="ltr" className="font-bold">{o.code}</span>, o.store.title, formatToman(o.totalToman), <Badge key="b">{STATUS_LABEL[o.status]}</Badge>, formatJalali(o.createdAt)])} />
       <Pager basePath="/admin/orders" params={searchParams} total={total} page={page} />
       <p className="mt-2 text-xs text-cocoa-700">فقط‌خواندنی؛ مدیریت سفارش با فروشنده است. اطلاعات مشتری عمداً نمایش داده نمی‌شود.</p>
     </AppShell>

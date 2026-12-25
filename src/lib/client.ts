@@ -1,4 +1,4 @@
-export type ApiResult = { ok: true; data: Record<string, unknown> } | { ok: false; error: string };
+export type ApiResult = { ok: true; data: Record<string, any> } | { ok: false; error: string };
 export async function api(method: string, url: string, body?: unknown): Promise<ApiResult> {
   try {
     const res = await fetch(url, { method, headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });

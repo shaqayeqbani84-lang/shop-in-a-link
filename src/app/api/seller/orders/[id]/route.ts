@@ -19,6 +19,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     // شرط status قبلی در where: از دو بار انتقال هم‌زمان (و دو بار برگشت موجودی) جلوگیری می‌کند
     const r = await tx.order.updateMany({ where: { id: order.id, storeId: c.store.id, status: order.status }, data: { status: next } });
     if (r.count !== 1) return false;
+    await tx.orderStatusLog.create({ data: { orderId: order.id, fromStatus: order.status, toStatus: next, by: "SELLER" } });
     if (next === "CANCELLED") {
       await tx.payment.updateMany({ where: { orderId: order.id, status: "PENDING" }, data: { status: "FAILED" } });
       await restoreStock(tx, order.items);

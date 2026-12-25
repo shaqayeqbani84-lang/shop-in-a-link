@@ -9,3 +9,5 @@ details > summary::-webkit-details-marker { display: none; }
 details[open] .faq-plus { transform: rotate(45deg); }
 
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+
+:root { --cocoa-700: 92 61 46; --cocoa-800: 71 48 31; --cocoa-900: 58 36 24; --clay-400: 207 150 103; --clay-500: 184 122 75; }

@@ -3,13 +3,15 @@ import { ShoppingCart } from "lucide-react";
 import { cartCount } from "@/lib/cart";
 import { toFaDigits } from "@/lib/format";
 
-export default async function StoreHeader({ store }: { store: { id: string; username: string; title: string } }) {
+export default async function StoreHeader({ store }: { store: { id: string; username: string; title: string; logoUrl: string | null } }) {
   const count = await cartCount(store.id, store.username);
   const base = `/store/${store.username}`;
   return (
     <header className="sticky top-0 z-30 border-b border-cocoa-700/10 bg-white/90 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-        <Link href={base} className="text-lg font-extrabold">{store.title}</Link>
+        <Link href={base} className="flex items-center gap-3 text-lg font-extrabold">
+          {store.logoUrl && <img src={store.logoUrl} alt="" className="size-9 rounded-full object-cover" />}{store.title}
+        </Link>
         <nav aria-label="منوی فروشگاه" className="flex items-center gap-4 text-sm font-medium">
           <Link href={`${base}/products`}>محصولات</Link>
           <Link href="/track">پیگیری سفارش</Link>
