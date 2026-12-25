@@ -14,12 +14,10 @@ export async function apiSeller(req: Request) {
 }
 export async function apiSellerStore(req: Request) {
   const c = await apiSeller(req);
-  // Return a fresh error object. Returning `c` keeps the un-narrowed union, so callers still see store as nullable after the error check.
-  if ("error" in c) return { error: c.error };
-  const store = c.store;
-  if (!store) return { error: fail("ابتدا فروشگاه خود را بسازید.", 409) };
-  if (!store.isActive) return { error: fail("فروشگاه شما غیرفعال شده است.", 403) };
-  return { user: c.user, store };
+  if ("error" in c) return c;
+  if (!c.store) return { error: fail("ابتدا فروشگاه خود را بسازید.", 409) };
+  if (!c.store.isActive) return { error: fail("فروشگاه شما غیرفعال شده است.", 403) };
+  return { user: c.user, store: c.store };
 }
 /** برای صفحه‌های پنل فروشنده */
 export async function requireSeller() {
