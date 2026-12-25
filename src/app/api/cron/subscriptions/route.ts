@@ -37,3 +37,5 @@ export async function GET(req: Request) {
   }
   return NextResponse.json({ ok: true, expiredSubscriptions: subs.count, sessions: sessions.count, otp: otps.count, rateLimits: limits.count, carts: carts.count, expiredOrders: expired });
 }
+
+export const dynamic = "force-dynamic";

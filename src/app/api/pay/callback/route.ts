@@ -42,3 +42,5 @@ export async function GET(req: Request) {
   }
   return go("ok");
 }
+
+export const dynamic = "force-dynamic";
