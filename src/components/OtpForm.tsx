@@ -48,10 +48,11 @@ export default function OtpForm({ submitLabel }: { submitLabel: string }) {
   ) : (
     <form onSubmit={onCode} className="space-y-4" noValidate>
       {debugCode && (
-        <div role="status" className="rounded-2xl border-2 border-dashed border-clay-500 bg-cream-100 p-4 text-center">
-          <p className="text-xs text-cocoa-700">کد آزمایشی (فقط در حالت توسعه؛ پیامکی ارسال نشده)</p>
+        <div role="status" className="fixed inset-x-4 top-4 z-50 mx-auto max-w-sm shadow-soft rounded-2xl border-2 border-dashed border-clay-500 bg-cream-100 p-4 text-center">
+          <p className="text-xs text-cocoa-700">کد ورود آزمایشی (پیامکی ارسال نشده)</p>
           <p dir="ltr" className="mt-1 text-3xl font-extrabold tracking-[0.3em]">{debugCode}</p>
-          <p className="mt-1 text-xs text-cocoa-700">کد در کادر زیر خودکار پر شد؛ «تأیید و ورود» را بزنید.</p>
+          <p className="mt-1 text-xs text-cocoa-700">کد در کادر زیر خودکار پر شد؛ دکمه‌ی تأیید را بزنید.</p>
+          <button type="button" className="mt-2 text-xs underline" onClick={() => setDebugCode("")}>بستن</button>
         </div>
       )}
       {debugOff && <Alert>نمایش کد آزمایشی خاموش است. در فایل .env مقدار OTP_DEBUG_SHOW_CODE را «true» کنید و سرور را دوباره اجرا کنید.</Alert>}

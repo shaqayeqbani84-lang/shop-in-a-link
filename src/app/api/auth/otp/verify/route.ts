@@ -32,5 +32,5 @@ export async function POST(req: Request) {
   if (!user.isActive) return fail("حساب شما غیرفعال است.", 403);
   await createSession(user.id, req);
   await audit("LOGIN", req, user.id);
-  return ok({ redirect: "/dashboard" });
+  return ok({ redirect: user.role === "ADMIN" ? "/admin" : "/dashboard" });
 }
