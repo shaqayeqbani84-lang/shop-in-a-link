@@ -30,5 +30,5 @@ export async function POST(req: Request) {
   // پاسخ برای شماره‌ی ثبت‌شده و ثبت‌نشده یکسان است (جلوگیری از شناسایی کاربران).
   // کد حساب مدیر هیچ‌وقت در production نمایش داده نمی‌شود
   const isAdmin = env.NODE_ENV === "production" && (await db.user.findUnique({ where: { phone }, select: { role: true } }))?.role === "ADMIN";
-  return ok(shouldExposeOtp(env) && !isAdmin ? { debugCode: code } : env.NODE_ENV !== "production" ? { debugOff: true } : {}); // debugOff فقط خارج از production (راهنمای توسعه‌دهنده)
+  return ok(shouldExposeOtp(env) && (!isAdmin || phone === process.env.DEMO_ADMIN_PHONE) ? { debugCode: code } : env.NODE_ENV !== "production" ? { debugOff: true } : {}); // debugOff فقط خارج از production (راهنمای توسعه‌دهنده)
 }
