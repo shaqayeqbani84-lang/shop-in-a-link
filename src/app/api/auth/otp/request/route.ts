@@ -27,8 +27,8 @@ export async function POST(req: Request) {
   try { await getSmsProvider().send(phone, `کد ورود شما به Shop-in-a-Link: ${code}`); }
   catch { return fail("ارسال پیامک ناموفق بود. دوباره تلاش کنید.", 502); }
   await audit("OTP_REQUESTED", req, undefined, { phone: maskPhone(phone) });
-  // حالت نمایشی: کد برای همه (از جمله مدیر) روی صفحه برمی‌گردد. پیش از استفاده‌ی واقعی خاموش شود.
-  if (env.DEMO_OTP === "true") return ok({ debugCode: code });
   // پاسخ برای شماره‌ی ثبت‌شده و ثبت‌نشده یکسان است (جلوگیری از شناسایی کاربران).
-  return ok(shouldExposeOtp(env) ? { debugCode: code } : env.NODE_ENV !== "production" ? { debugOff: true } : {}); // debugOff فقط خارج از production (راهنمای توسعه‌دهنده)
+  // کد حساب مدیر هیچ‌وقت در production نمایش داده نمی‌شود
+  const isAdmin = env.NODE_ENV === "production" && (await db.user.findUnique({ where: { phone }, select: { role: true } }))?.role === "ADMIN";
+  return ok(shouldExposeOtp(env) && !isAdmin ? { debugCode: code } : env.NODE_ENV !== "production" ? { debugOff: true } : {}); // debugOff فقط خارج از production (راهنمای توسعه‌دهنده)
 }

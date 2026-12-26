@@ -13,9 +13,9 @@ export function verifyOtpHash(secret: string, phone: string, code: string, store
   const b = Buffer.from(stored, "hex");
   return a.length === b.length && timingSafeEqual(a, b);
 }
-/** کد آزمایشی فقط وقتی نمایش داده می‌شود که production نباشد و پرچم صراحتاً true باشد. */
-export const shouldExposeOtp = (e: { NODE_ENV: string; OTP_DEBUG_SHOW_CODE: string }) =>
-  e.NODE_ENV !== "production" && e.OTP_DEBUG_SHOW_CODE === "true";
+/** کد آزمایشی: در حالت DEMO_MODE، یا در توسعه با پرچم OTP_DEBUG_SHOW_CODE. */
+export const shouldExposeOtp = (e: { NODE_ENV: string; OTP_DEBUG_SHOW_CODE: string; DEMO_MODE?: string }) =>
+  e.DEMO_MODE === "true" || (e.NODE_ENV !== "production" && e.OTP_DEBUG_SHOW_CODE === "true");
 export const newSessionToken = () => randomBytes(32).toString("hex");
 export const hashToken = (t: string) => createHash("sha256").update(t).digest("hex");
 export const maskPhone = (p: string) => `${p.slice(0, 4)}***${p.slice(-4)}`;

@@ -9,7 +9,8 @@ export const envSchema = z
     APP_URL: z.string().url("APP_URL باید یک آدرس معتبر باشد."),
     SMS_PROVIDER: z.enum(["mock"]).default("mock"),
     OTP_DEBUG_SHOW_CODE: z.enum(["true", "false"]).default("false"),
-    DEMO_OTP: z.enum(["true", "false"]).default("false"), // نمایش آزمایشی کد ورود؛ قبل از استفاده‌ی واقعی خاموش شود
+    // نسخه‌ی نمایشی: کد آزمایشی حتی در production روی صفحه نمایش داده می‌شود
+    DEMO_MODE: z.enum(["true", "false"]).default("false"),
     STORAGE_PROVIDER: z.enum(["local", "blob"]).default("local"),
     MAX_UPLOAD_MB: z.coerce.number().int().min(1).max(4).default(3), // سقف بدنه درخواست در Vercel حدود ۴٫۵ مگابایت است
     BLOB_READ_WRITE_TOKEN: z.string().optional(),
